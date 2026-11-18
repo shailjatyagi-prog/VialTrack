@@ -1,4 +1,4 @@
-
+ 
 <!-- VialTrack homepage dashboard -->
 <!DOCTYPE html>
 <html lang="en">
@@ -85,6 +85,16 @@
                     </a>
                 </div>
 
+                <!-- view all registered samples -->
+                <div class="home-card">
+                    <div class="action-icon action-purple">▤</div>
+                    <h3>View Full Inventory</h3>
+                    <p>Browse every registered sample and review its storage information.</p>
+                    <a href="{{ url_for('inventory') }}" class="dashboard-button">
+                        View inventory <span>→</span>
+                    </a>
+                </div>
+
             </div>
         </section>
 
@@ -97,8 +107,8 @@
                     <h2>Recently registered samples</h2>
                 </div>
 
-                <a href="{{ url_for('search') }}" class="view-link">
-                    Find a sample →
+                <a href="{{ url_for('inventory') }}" class="view-link">
+                    View full inventory →
                 </a>
             </div>
 
