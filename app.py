@@ -1,6 +1,11 @@
 
+# import flask tools to create the web application and handle user requests
 from flask import Flask, render_template, request
+
+# import os to manage file paths and check whether files exist
 import os
+
+# import uuid to generate unique IDs for registered samples
 import uuid
 
 app = Flask(__name__)
@@ -8,7 +13,58 @@ app = Flask(__name__)
 DATA_FILE = os.path.join("data", "samples.text")
 
 
-# helper function to check for duplicate storage locations
+# read and organize all saved sample records
+def get_samples():
+    if not os.path.exists(DATA_FILE):
+        return []
+
+    with open(DATA_FILE, "r") as file:
+        records = file.read().split("------------------------------")
+
+    samples = []
+
+    for record in records:
+        sample = {}
+
+        # extract information from each saved record
+        for line in record.strip().splitlines():
+            if ": " in line:
+                key, value = line.split(": ", 1)
+                sample[key] = value
+
+        # skip records without sample information
+        if not sample.get("Sample Type"):
+            continue
+
+        # organize older storage location records
+        storage_location = sample.get("Storage Location")
+
+        if not storage_location:
+            location_parts = [
+                sample.get("Incubator"),
+                sample.get("Shelf"),
+                sample.get("Rack"),
+                sample.get("Box"),
+                sample.get("Position")
+            ]
+
+            if all(location_parts):
+                storage_location = " / ".join(location_parts)
+            else:
+                storage_location = "Not recorded"
+
+        # organize sample information
+        samples.append({
+            "sample_id": sample.get("Sample ID", "Not assigned"),
+            "sample_type": sample.get("Sample Type", "Not recorded"),
+            "description": sample.get("Description", "Not recorded"),
+            "storage_location": storage_location
+        })
+
+    return samples
+
+
+# check if a storage location is already occupied
 def location_exists(location):
     if not os.path.exists(DATA_FILE):
         return False
@@ -36,10 +92,46 @@ def location_exists(location):
     return old_format_location in content
 
 
-# homepage
+# find a sample using its unique ID
+def find_sample(sample_id):
+    for sample in get_samples():
+        if sample["sample_id"].upper() == sample_id.upper():
+            if sample["sample_id"] == "Not assigned":
+                continue
+
+            return sample
+
+    return None
+
+
+# homepage dashboard
 @app.route("/")
 def home():
-    return render_template("index.html")
+    samples = get_samples()
+
+    # calculate inventory statistics
+    total_samples = len(samples)
+
+    tracked_ids = sum(
+        1 for sample in samples
+        if sample["sample_id"] != "Not assigned"
+    )
+
+    occupied_locations = sum(
+        1 for sample in samples
+        if sample["storage_location"] != "Not recorded"
+    )
+
+    # display the three most recently saved records
+    recent_samples = list(reversed(samples))[:3]
+
+    return render_template(
+        "index.html",
+        total_samples=total_samples,
+        tracked_ids=tracked_ids,
+        occupied_locations=occupied_locations,
+        recent_samples=recent_samples
+    )
 
 
 # sample registration form
@@ -94,6 +186,24 @@ def register():
         )
 
     return render_template("register.html", submitted=False)
+
+
+# search for a registered sample
+@app.route("/search", methods=["GET", "POST"])
+def search():
+    if request.method == "POST":
+        sample_id = request.form.get("sample_id", "").strip()
+        sample = find_sample(sample_id)
+
+        if sample:
+            return render_template("search.html", sample=sample)
+
+        return render_template(
+            "search.html",
+            error="No sample was found with that ID. Please check the ID and try again."
+        )
+
+    return render_template("search.html")
 
 
 # run the flask application
