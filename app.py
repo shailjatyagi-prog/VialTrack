@@ -11,14 +11,15 @@ import uuid
 app = Flask(__name__)
 
 DATA_FILE = os.path.join("data", "samples.text")
+ARCHIVE_FILE = os.path.join("data", "deleted_samples.text")
 
 
-# read and organize all saved sample records
-def get_samples():
-    if not os.path.exists(DATA_FILE):
+# read and organize saved sample records from a file
+def get_samples(file_path=DATA_FILE):
+    if not os.path.exists(file_path):
         return []
 
-    with open(DATA_FILE, "r") as file:
+    with open(file_path, "r") as file:
         records = file.read().split("------------------------------")
 
     samples = []
@@ -26,17 +27,14 @@ def get_samples():
     for record in records:
         sample = {}
 
-        # extract information from each saved record
         for line in record.strip().splitlines():
             if ": " in line:
                 key, value = line.split(": ", 1)
                 sample[key] = value
 
-        # skip records without sample information
         if not sample.get("Sample Type"):
             continue
 
-        # organize older storage location records
         storage_location = sample.get("Storage Location")
 
         if not storage_location:
@@ -53,7 +51,6 @@ def get_samples():
             else:
                 storage_location = "Not recorded"
 
-        # organize sample information
         samples.append({
             "sample_id": sample.get("Sample ID", "Not assigned"),
             "sample_type": sample.get("Sample Type", "Not recorded"),
@@ -63,9 +60,10 @@ def get_samples():
 
     return samples
 
-# save all sample records to the data file
-def save_samples(samples):
-    with open(DATA_FILE, "w") as file:
+
+# save sample records to a file
+def save_samples(samples, file_path=DATA_FILE):
+    with open(file_path, "w") as file:
         for sample in samples:
             file.write(
                 f"Sample ID: {sample['sample_id']}\n"
@@ -75,6 +73,17 @@ def save_samples(samples):
                 "------------------------------\n"
             )
 
+
+# retrieve archived samples
+def get_archived_samples():
+    return get_samples(ARCHIVE_FILE)
+
+
+# save archived samples
+def save_archived_samples(samples):
+    save_samples(samples, ARCHIVE_FILE)
+
+
 # check if a storage location is already occupied
 def location_exists(location):
     if not os.path.exists(DATA_FILE):
@@ -83,12 +92,13 @@ def location_exists(location):
     with open(DATA_FILE, "r") as file:
         content = file.read()
 
-    # check new-format records
     if f"Storage Location: {location}" in content:
         return True
 
-    # check older-format records
     location_parts = [part.strip() for part in location.split("/")]
+
+    if len(location_parts) != 5:
+        return False
 
     incubator, shelf, rack, box, position = location_parts
 
@@ -109,7 +119,6 @@ def find_sample(sample_id):
         if sample["sample_id"].upper() == sample_id.upper():
             if sample["sample_id"] == "Not assigned":
                 continue
-
             return sample
 
     return None
@@ -120,7 +129,6 @@ def find_sample(sample_id):
 def home():
     samples = get_samples()
 
-    # calculate inventory statistics
     total_samples = len(samples)
 
     tracked_ids = sum(
@@ -133,7 +141,6 @@ def home():
         if sample["storage_location"] != "Not recorded"
     )
 
-    # display the three most recently saved records
     recent_samples = list(reversed(samples))[:3]
 
     return render_template(
@@ -143,6 +150,7 @@ def home():
         occupied_locations=occupied_locations,
         recent_samples=recent_samples
     )
+
 
 # display all registered samples
 @app.route("/inventory")
@@ -154,12 +162,23 @@ def inventory():
         samples=samples
     )
 
+
+# display archived samples
+@app.route("/archive")
+def archive():
+    samples = get_archived_samples()
+
+    return render_template(
+        "archive.html",
+        samples=samples
+    )
+
+
 # sample registration form
 @app.route("/register", methods=["GET", "POST"])
 def register():
     if request.method == "POST":
 
-        # collect sample information from the form
         sample = {
             "sample_id": str(uuid.uuid4())[:8].upper(),
             "sample_type": request.form.get("sample_type"),
@@ -171,7 +190,6 @@ def register():
             "position": request.form.get("position")
         }
 
-        # organize storage location into one format
         sample["storage_location"] = (
             f"{sample['incubator']} / "
             f"{sample['shelf']} / "
@@ -180,7 +198,6 @@ def register():
             f"{sample['position']}"
         )
 
-        # check if the storage location is already occupied
         if location_exists(sample["storage_location"]):
             return render_template(
                 "register.html",
@@ -188,7 +205,6 @@ def register():
                 error="This storage location is already occupied. Please choose another location."
             )
 
-        # save sample information to the data file
         with open(DATA_FILE, "a") as file:
             file.write(
                 f"\nSample ID: {sample['sample_id']}\n"
@@ -198,7 +214,6 @@ def register():
                 "------------------------------\n"
             )
 
-        # display successful registration confirmation
         return render_template(
             "register.html",
             submitted=True,
@@ -206,6 +221,7 @@ def register():
         )
 
     return render_template("register.html", submitted=False)
+
 
 # edit an existing sample
 @app.route("/edit/<sample_id>", methods=["GET", "POST"])
@@ -234,7 +250,6 @@ def edit_sample(sample_id):
                 error="Please enter a sample type and all five storage location parts."
             )
 
-        # check whether another sample uses this location
         for other_sample in samples:
             if other_sample["sample_id"] != sample["sample_id"]:
                 if other_sample["storage_location"].lower() == storage_location.lower():
@@ -244,34 +259,100 @@ def edit_sample(sample_id):
                         error="This storage location is already occupied."
                     )
 
-        # update the selected sample
         sample["sample_type"] = sample_type
         sample["description"] = description
         sample["storage_location"] = " / ".join(location_parts)
 
-        # save the updated inventory
         save_samples(samples)
 
         return redirect(url_for("inventory"))
 
     return render_template("edit.html", sample=sample)
 
-# delete an existing sample
+
+# move a sample into the deleted-samples archive
 @app.route("/delete/<sample_id>", methods=["POST"])
 def delete_sample(sample_id):
     samples = get_samples()
 
-    updated_samples = [
-        sample for sample in samples
-        if sample["sample_id"].upper() != sample_id.upper()
-    ]
+    sample = next(
+        (item for item in samples if item["sample_id"].upper() == sample_id.upper()),
+        None
+    )
 
-    if len(updated_samples) == len(samples):
+    if not sample:
         return "Sample not found", 404
+
+    archived_samples = get_archived_samples()
+    archived_samples.append(sample)
+
+    # save the sample in the archive before removing it from inventory
+    save_archived_samples(archived_samples)
+
+    updated_samples = [
+        item for item in samples
+        if item["sample_id"].upper() != sample_id.upper()
+    ]
 
     save_samples(updated_samples)
 
     return redirect(url_for("inventory"))
+
+
+# restore an archived sample to the active inventory
+@app.route("/restore/<sample_id>", methods=["POST"])
+def restore_sample(sample_id):
+    archived_samples = get_archived_samples()
+    active_samples = get_samples()
+
+    sample = next(
+        (item for item in archived_samples if item["sample_id"].upper() == sample_id.upper()),
+        None
+    )
+
+    if not sample:
+        return "Archived sample not found", 404
+
+    # prevent duplicate sample IDs
+    if any(
+        item["sample_id"].upper() == sample["sample_id"].upper()
+        for item in active_samples
+    ):
+        return render_template(
+            "archive.html",
+            samples=archived_samples,
+            error="This sample ID already exists in the active inventory."
+        )
+
+    # check whether the original storage location is still available
+    if sample["storage_location"] != "Not recorded":
+        location_taken = any(
+            item["storage_location"].strip().lower()
+            == sample["storage_location"].strip().lower()
+            for item in active_samples
+        )
+
+        if location_taken:
+            return render_template(
+                "archive.html",
+                samples=archived_samples,
+                error="The original storage location is occupied. Please free that location before restoring this sample."
+            )
+
+    # restore the sample to the active inventory
+    active_samples.append(sample)
+    save_samples(active_samples)
+
+    # remove the restored sample from the archive
+    updated_archive = [
+        item for item in archived_samples
+        if item["sample_id"].upper() != sample_id.upper()
+    ]
+
+    save_archived_samples(updated_archive)
+
+    return redirect(url_for("inventory"))
+
 
 # search for a registered sample
 @app.route("/search", methods=["GET", "POST"])
