@@ -18,9 +18,6 @@ The application stores active sample records in `data/samples.text` and deleted 
 
 
 ## MVP Scope
-
-The minimum viable product (MVP) will include:
-
 - **Sample Registration:** Register samples with unique IDs, sample types, and descriptions.
 - **Storage Organization:** Assign samples to specific locations using a hierarchy of incubators, shelves, racks, boxes, and positions.
 - **Sample Search and Retrieval:** Search for samples using their unique IDs and retrieve their recorded storage locations.
