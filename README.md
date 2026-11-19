@@ -1,8 +1,4 @@
 # VialTrack
-A laboratory sample organization and retrieval system.
-
-
-# VialTrack
 
 ### Laboratory Sample Organization and Retrieval System
 
