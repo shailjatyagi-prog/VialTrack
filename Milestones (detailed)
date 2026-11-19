@@ -65,3 +65,19 @@ Milestone 6: Complete Sample Management
 - refined the visual interface ~ spacing, colors, tables, buttons, and form styling
 - added responsive styling for smaller screens
 - tested inventory viewing, sample editing, sample deletion, and interface updates
+
+Milestone 7: Organized Intevtory display
+- improve interface for invetory dashboard
+- total sample count
+- improved navigation and interface 
+
+Milestone 8: Testing, Debugging, and Final Documentation
+- tested almost completed application from registration through deletion button, add sample button
+- fixed any remaining bugs and checked edge cases
+- prepared 3-4 minute demo video
+- ADDED NEW: Deleted samples archieve (NEEDED AFTER TESTING)
+
+Milestone 9: Final enhancements 
+- deleted sample archieve
+- finalize demo video
+
