@@ -1,6 +1,6 @@
 
 # import flask tools to create the web application and handle user requests
-from flask import Flask, render_template, request
+from flask import Flask, render_template, request, redirect, url_for
 
 # import os to manage file paths and check whether files exist
 import os
@@ -63,6 +63,17 @@ def get_samples():
 
     return samples
 
+# save all sample records to the data file
+def save_samples(samples):
+    with open(DATA_FILE, "w") as file:
+        for sample in samples:
+            file.write(
+                f"Sample ID: {sample['sample_id']}\n"
+                f"Sample Type: {sample['sample_type']}\n"
+                f"Description: {sample['description']}\n"
+                f"Storage Location: {sample['storage_location']}\n"
+                "------------------------------\n"
+            )
 
 # check if a storage location is already occupied
 def location_exists(location):
@@ -133,6 +144,15 @@ def home():
         recent_samples=recent_samples
     )
 
+# display all registered samples
+@app.route("/inventory")
+def inventory():
+    samples = get_samples()
+
+    return render_template(
+        "inventory.html",
+        samples=samples
+    )
 
 # sample registration form
 @app.route("/register", methods=["GET", "POST"])
@@ -187,6 +207,71 @@ def register():
 
     return render_template("register.html", submitted=False)
 
+# edit an existing sample
+@app.route("/edit/<sample_id>", methods=["GET", "POST"])
+def edit_sample(sample_id):
+    samples = get_samples()
+
+    sample = next(
+        (item for item in samples if item["sample_id"].upper() == sample_id.upper()),
+        None
+    )
+
+    if not sample:
+        return "Sample not found", 404
+
+    if request.method == "POST":
+        sample_type = request.form.get("sample_type", "").strip()
+        description = request.form.get("description", "").strip()
+        storage_location = request.form.get("storage_location", "").strip()
+
+        location_parts = [part.strip() for part in storage_location.split("/")]
+
+        if not sample_type or not storage_location or len(location_parts) != 5 or not all(location_parts):
+            return render_template(
+                "edit.html",
+                sample=sample,
+                error="Please enter a sample type and all five storage location parts."
+            )
+
+        # check whether another sample uses this location
+        for other_sample in samples:
+            if other_sample["sample_id"] != sample["sample_id"]:
+                if other_sample["storage_location"].lower() == storage_location.lower():
+                    return render_template(
+                        "edit.html",
+                        sample=sample,
+                        error="This storage location is already occupied."
+                    )
+
+        # update the selected sample
+        sample["sample_type"] = sample_type
+        sample["description"] = description
+        sample["storage_location"] = " / ".join(location_parts)
+
+        # save the updated inventory
+        save_samples(samples)
+
+        return redirect(url_for("inventory"))
+
+    return render_template("edit.html", sample=sample)
+
+# delete an existing sample
+@app.route("/delete/<sample_id>", methods=["POST"])
+def delete_sample(sample_id):
+    samples = get_samples()
+
+    updated_samples = [
+        sample for sample in samples
+        if sample["sample_id"].upper() != sample_id.upper()
+    ]
+
+    if len(updated_samples) == len(samples):
+        return "Sample not found", 404
+
+    save_samples(updated_samples)
+
+    return redirect(url_for("inventory"))
 
 # search for a registered sample
 @app.route("/search", methods=["GET", "POST"])

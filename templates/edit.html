@@ -1,0 +1,89 @@
+<!-- VialTrack sample editing page -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Sample | VialTrack</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="dashboard-page">
+
+    <header class="site-header">
+        <a href="{{ url_for('home') }}" class="brand">VialTrack<span>.</span></a>
+        <span class="header-label">LABORATORY MANAGEMENT</span>
+    </header>
+
+    <main class="dashboard-main">
+
+        <section class="dashboard-welcome">
+            <div>
+                <p class="eyebrow">INVENTORY MANAGEMENT</p>
+                <h1>Edit Sample</h1>
+                <p>Update sample information and its assigned storage location.</p>
+            </div>
+        </section>
+
+        <section class="recent-card">
+
+            {% if error %}
+                <p class="error-message">{{ error }}</p>
+            {% endif %}
+
+            <form method="POST">
+
+                <div class="form-group">
+                    <label>Sample ID</label>
+                    <input type="text" value="{{ sample.sample_id }}" disabled>
+                </div>
+
+                <div class="form-group">
+                    <label for="sample_type">Sample Type</label>
+                    <input
+                        type="text"
+                        id="sample_type"
+                        name="sample_type"
+                        value="{{ sample.sample_type }}"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="description">Description</label>
+                    <textarea
+                        id="description"
+                        name="description"
+                        rows="4"
+                    >{{ sample.description }}</textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="storage_location">Storage Location</label>
+                    <input
+                        type="text"
+                        id="storage_location"
+                        name="storage_location"
+                        value="{{ sample.storage_location }}"
+                        placeholder="Incubator / Shelf / Rack / Box / Position"
+                        required
+                    >
+                </div>
+
+                <button type="submit" class="dashboard-button">
+                    Save Changes →
+                </button>
+
+                <a href="{{ url_for('inventory') }}" class="view-link">
+                    Cancel
+                </a>
+
+            </form>
+
+        </section>
+
+        <p class="page-note">VialTrack <span>·</span> CS19300 Project</p>
+
+    </main>
+
+</body>
+</html>
