@@ -1,121 +1,173 @@
 
+<!-- VialTrack registration page -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Register Sample | VialTrack</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
 
+    <!-- page header -->
     <header class="site-header">
         <a href="{{ url_for('home') }}" class="brand">VialTrack<span>.</span></a>
         <span class="header-label">LABORATORY MANAGEMENT</span>
     </header>
 
+    <!-- registration page content -->
     <main class="page-content">
+
+        <!-- page heading -->
         <div class="page-heading">
-            <p class="eyebrow">SAMPLE MANAGEMENT</p>
+            <p class="eyebrow">SAMPLE MANAGEMENT / REGISTRATION</p>
             <h1>Register a new sample</h1>
-            <p class="subtitle">Add sample details and assign a storage location.</p>
+            <p class="subtitle">Add sample details and assign a unique storage location.</p>
         </div>
-        {% if error %}
-        <div class="success-message" style="margin-bottom: 35px;">
+
+        <!-- registration confirmation -->
+        {% if submitted %}
+        <div class="success-message">
+            <h2>Sample registered successfully!</h2>
+            <p>Your sample has been added to the VialTrack inventory.</p>
+            <p><strong>Sample ID:</strong> {{ sample.sample_id }}</p>
+            <p><strong>Storage Location:</strong> {{ sample.storage_location }}</p>
+        </div>
+
+        {% elif error %}
+        <div class="success-message">
+            <h2>Unable to register sample</h2>
             <p>{{ error }}</p>
         </div>
-        {% endif %}
-        {% if submitted %}
-        <div class="success-message" style="margin-bottom: 35px;">
-            <h2>Sample submitted successfully!</h2>
-            <p>VialTrack received your sample information.</p>
-        </div>
+
         {% else %}
         <div class="success-message">
-            <p>Ready to register a sample.</p>
+            <p>Complete the fields below to register a new laboratory sample.</p>
         </div>
         {% endif %}
 
+        <!-- sample registration form -->
         <section class="form-card">
             <form method="POST" action="{{ url_for('register') }}">
+
+                <!-- sample details section -->
                 <div class="form-section">
                     <div class="section-heading">
                         <span class="section-number">01</span>
                         <div>
                             <h2>Sample details</h2>
-                            <p>Tell us about the sample you're adding.</p>
+                            <p>Enter the basic information about your sample.</p>
                         </div>
                     </div>
 
                     <div class="field">
                         <label for="sample_type">Sample type</label>
-                        <input type="text" id="sample_type" name="sample_type"
-                               placeholder="e.g. Blood, tissue, cell culture" required>
+                        <input
+                            type="text"
+                            id="sample_type"
+                            name="sample_type"
+                            placeholder="e.g. Blood, tissue, cell culture"
+                            required
+                        >
                     </div>
 
                     <div class="field">
                         <label for="description">Sample description</label>
-                        <textarea id="description" name="description"
-                                  placeholder="Enter any relevant sample details..."
-                                  rows="4" required></textarea>
+                        <textarea
+                            id="description"
+                            name="description"
+                            placeholder="Enter any relevant sample details..."
+                            rows="4"
+                            required
+                        ></textarea>
                     </div>
                 </div>
 
                 <div class="form-divider"></div>
 
+                <!-- storage location section -->
                 <div class="form-section">
                     <div class="section-heading">
                         <span class="section-number">02</span>
                         <div>
                             <h2>Storage location</h2>
-                            <p>Specify exactly where this sample is stored.</p>
+                            <p>Specify exactly where the sample will be stored.</p>
                         </div>
                     </div>
 
                     <div class="location-grid">
+
                         <div class="field">
                             <label for="incubator">Incubator</label>
-                            <input type="text" id="incubator" name="incubator"
-                                   placeholder="e.g. Incubator 1" required>
+                            <input
+                                type="text"
+                                id="incubator"
+                                name="incubator"
+                                placeholder="e.g. Incubator 1"
+                                required
+                            >
                         </div>
 
                         <div class="field">
                             <label for="shelf">Shelf</label>
-                            <input type="text" id="shelf" name="shelf"
-                                   placeholder="e.g. Shelf A" required>
+                            <input
+                                type="text"
+                                id="shelf"
+                                name="shelf"
+                                placeholder="e.g. Shelf A"
+                                required
+                            >
                         </div>
 
                         <div class="field">
                             <label for="rack">Rack</label>
-                            <input type="text" id="rack" name="rack"
-                                   placeholder="e.g. Rack 2" required>
+                            <input
+                                type="text"
+                                id="rack"
+                                name="rack"
+                                placeholder="e.g. Rack 2"
+                                required
+                            >
                         </div>
 
                         <div class="field">
                             <label for="box">Box</label>
-                            <input type="text" id="box" name="box"
-                                   placeholder="e.g. Box 4" required>
+                            <input
+                                type="text"
+                                id="box"
+                                name="box"
+                                placeholder="e.g. Box 4"
+                                required
+                            >
                         </div>
 
                         <div class="field">
                             <label for="position">Position</label>
-                            <input type="text" id="position" name="position"
-                                   placeholder="e.g. Position 8" required>
+                            <input
+                                type="text"
+                                id="position"
+                                name="position"
+                                placeholder="e.g. Position 8"
+                                required
+                            >
                         </div>
+
                     </div>
                 </div>
 
+                <!-- form actions -->
                 <div class="form-actions">
                     <a href="{{ url_for('home') }}" class="back-link">Back to homepage</a>
                     <button type="submit" class="primary-button">Register sample</button>
                 </div>
+
             </form>
         </section>
 
+        <!-- page footer -->
         <p class="page-note">VialTrack <span>·</span> CS19300 Project</p>
+
     </main>
 
 </body>
