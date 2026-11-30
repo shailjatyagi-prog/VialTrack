@@ -3,18 +3,11 @@
 ### Laboratory Sample Organization and Retrieval System
 
 ## The Problem
-During my visit to the Cytokinetics laboratory in California, I learned how difficult it can be to organize and locate large quantities of laboratory samples. Inspired by this challenge and my interest in technology and biology, I developed VialTrack, a centralized digital system that makes laboratory sample organization, tracking, and retrieval faster and more efficient.
+During my visit to the Cytokinetics laboratory in California, I learned how difficult it can be to organize and locate large quantities of laboratory samples. With my interest in technology and biology I developed VialTrack, a centralized digital system that makes laboratory sample organization, tracking, and retrieval faster and more efficient.
 
 ## Project Goal
 
 VialTrack is a web-based laboratory inventory management system that allows researchers to register samples, organize them within a hierarchical storage structure, and quickly retrieve their exact locations. It also supports inventory management through sample editing, deletion, and restoration from an archive.
-
-## How it Works
-Include a "How It Works" section that gives a high-level summary of the project and embeds your system diagram as an image. If your architecture drifted from your plan during the build, update the diagram so it matches the final code.
-
-VialTrack uses a Flask backend connected to an HTML and CSS web interface. Users can register laboratory samples, assign hierarchical storage locations, search by unique sample ID, and manage their inventory.
-
-The application stores active sample records in `data/samples.text` and deleted sample records separately in `data/deleted_samples.text`. This allows users to remove samples from the active inventory while retaining the ability to restore them later.
 
 
 ## MVP Scope
@@ -44,7 +37,7 @@ The application stores active sample records in `data/samples.text` and deleted 
 - No external APIs required.
 - Synthetic sample data will be used for testing.
 
-## Step-by-step Instructions (Setup and Installation)
+### Setup
 Follow these steps to clone the repository, install the required dependencies, and run VialTrack locally.
 
 ### Prerequisites
@@ -138,7 +131,14 @@ The VialTrack dashboard should now appear, allowing you to register, search, vie
 
 To stop the application, return to the terminal and press `Control + C` (macOS/Linux) or `Ctrl + C` (Windows).
 
-### 6. Example Run (Sample Registration)
+### Usage
+## How It Works
+VialTrack uses a Flask backend connected to an HTML and CSS web interface. User requests are processed through the backend, which manages sample registration, search and retrieval, inventory management, and storage locations.
+
+Sample records are stored in plain text files, allowing the application to save, retrieve, and update inventory information.
+
+### System Architecture
+![VialTrack System Diagram](System%20Diagram.png)
 
 After starting VialTrack, navigate to `http://127.0.0.1:5001` and select **Register Sample** from the dashboard.
 
@@ -173,8 +173,7 @@ Storage Location: INC-01 / Shelf-A / Rack-02 / Box-03 / A1
 
 The newly registered sample will also appear in the inventory dashboard, where it can be searched, edited, or deleted.
 
-### 7. Verify the Installation
-
+**Verify the Installation**
 After launching VialTrack, test the following features:
 
 - [ ] Open the dashboard.
@@ -186,9 +185,7 @@ After launching VialTrack, test the following features:
 - [ ] Restore the deleted sample and confirm that it returns to the inventory.
 
 ### Managing Samples
-
 From the inventory page, users can:
-
 - View all registered samples and their storage locations.
 - Edit sample types, descriptions, and storage locations.
 - Delete samples from the active inventory.
@@ -196,37 +193,33 @@ From the inventory page, users can:
 - Restore archived samples to the active inventory.
 
 ## Roadmap
+### Completed
+- [x] Set Up Project and Development Environment
+- [x] Create the Sample Registration Form
+- [x] Implement Sample Data Storage
+- [x] Build the Storage Location System
+- [x] Implement Sample Search and Retrieval
+- [x] Add Inventory Management
+- [x] Create an Organized Inventory Display
+- [x] Test, Debug, and Finalize the Application
 
-- [x] Set up the Flask application and project structure
-- [x] Develop the sample registration interface
-- [x] Generate unique sample IDs
-- [x] Implement file-based sample storage
-- [x] Build hierarchical storage organization
-- [x] Prevent duplicate storage locations
-- [x] Implement sample search and retrieval
-- [x] Develop the inventory dashboard
-- [x] Display sample counts and recent records
-- [x] Implement sample editing and deletion
-- [x] Add input validation and confirmation prompts
-- [x] Refine interface styling and responsiveness
-- [x] Implement deleted-sample archive and restoration
-- [x] Complete final testing and documentation
-- [x] Record and publish the project walkthrough
-
-## Future Improvements
-- Sample movement history to track changes in storage locations
-- Bulk sample import through CSV files
-- Inventory analytics and storage capacity statistics
-- Advanced search and filtering options
-- Exportable inventory reports
+### Planned — VialTrack 2.0+
+- [ ] Sample movement history and tracking
+- [ ] Advanced filtering by sample type, date, and location
+- [ ] Inventory analytics and storage capacity statistics
+- [ ] Bulk CSV sample imports
+- [ ] Image-based vial identification and search
+- [ ] Visual storage map showing occupied and available positions
 
 ## Project Documentation
 - Eisenhower Matrix
 - System Architecture Diagram (created in Canva)
 
 ## Demo
+
 **Video Walkthrough:** 
 [VialTrack Project Walkthrough](https://drive.google.com/file/d/1ySRBd4PLPDBVNzGQQ-uplTHlz-cwlWqS/view?usp=sharing)
 
-## Author
-Shailja Tyagi
+## **Author**
+
+**Shailja Tyagi** — [GitHub](https://github.com/shailjatyagi-prog)
