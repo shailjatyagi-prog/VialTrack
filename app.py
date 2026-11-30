@@ -372,6 +372,6 @@ def search():
     return render_template("search.html")
 
 
-# run the flask application
+# Run the Flask application on port 5001
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(host="127.0.0.1", port=5001, debug=True)
