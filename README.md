@@ -132,7 +132,7 @@ python app.py
 
 Once the server starts, open the following address in your web browser to access VialTrack.
 
-**http://127.0.0.1:5000**
+**http://127.0.0.1:5001**
 
 The VialTrack dashboard should now appear, allowing you to register, search, view, edit, delete, and restore laboratory samples!
 
@@ -140,7 +140,7 @@ To stop the application, return to the terminal and press `Control + C` (macOS/L
 
 ### 6. Example Run (Sample Registration)
 
-After starting VialTrack, navigate to `http://127.0.0.1:5000` and select **Register Sample** from the dashboard.
+After starting VialTrack, navigate to `http://127.0.0.1:5001` and select **Register Sample** from the dashboard.
 
 For example, enter the following sample information into the registration form:
 
@@ -225,8 +225,8 @@ From the inventory page, users can:
 - System Architecture Diagram (created in Canva)
 
 ## Demo
-
-**Video Walkthrough:** ADD MY LINK HERE 
+**Video Walkthrough:** 
+[VialTrack Project Walkthrough](https://drive.google.com/file/d/1ySRBd4PLPDBVNzGQQ-uplTHlz-cwlWqS/view?usp=sharing)
 
 ## Author
 Shailja Tyagi
