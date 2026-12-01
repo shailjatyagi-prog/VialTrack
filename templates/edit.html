@@ -1,89 +1,75 @@
-<!-- VialTrack sample editing page -->
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Edit Sample | VialTrack</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-</head>
-<body class="dashboard-page">
+<!--- I edited this again for final version with
+ merging 3 files in the process of this project.
+ essentially, reducing redundancy and pulling from a previous project i have done in the past-->
 
-    <header class="site-header">
-        <a href="{{ url_for('home') }}" class="brand">VialTrack<span>.</span></a>
-        <span class="header-label">LABORATORY MANAGEMENT</span>
-    </header>
+<!-- vialtrack sample editing page
+     the edit_sample(sample_id) route in app.py sends:
+         sample = {...}   -> the record being edited, used to prefill the form
+         error  = "..."   -> set when saving fails (empty fields or location taken)
+     the form posts back to the same url, and app.py then:
+         if the data is valid and the location is free: save and go to inventory
+         else: show this page again with an error message -->
+{% extends "base.html" %} {# pulls layout from base.html #}
 
-    <main class="dashboard-main">
+{% block title %}Edit Sample{% endblock %}
 
-        <section class="dashboard-welcome">
-            <div>
-                <p class="eyebrow">INVENTORY MANAGEMENT</p>
-                <h1>Edit Sample</h1>
-                <p>Update sample information and its assigned storage location.</p>
+<!-- wide column, same as the dashboard and tables -->
+{% block main_class %}container{% endblock %}
+
+{% block content %} {# STARTS DISPLAYED CONTENT #}
+
+    <!-- banner at the top of the page -->
+    <section class="banner">
+        <p class="eyebrow">INVENTORY MANAGEMENT</p>
+        <h1>Edit Sample</h1>
+        <p>Update sample information and its assigned storage location.</p>
+    </section>
+
+    <!-- only shown when app.py passed an error message -->
+    {% if error %}
+        <div class="notice notice-error">{{ error }}</div>
+    {% endif %}
+
+    <section class="card form-card">
+
+        <!-- no action is given, so the form posts to the current url (/edit/some_id) -->
+        <form method="POST">
+
+            <!-- the id is shown but disabled, because it must never change.
+                 a disabled input is not sent with the form, which is fine here -->
+            <div class="form-group">
+                <label>Sample ID</label>
+                <input type="text" value="{{ sample.sample_id }}" disabled>
             </div>
-        </section>
 
-        <section class="recent-card">
+            <!-- every input is prefilled with the current value from the sample record -->
+            <div class="form-group">
+                <label for="sample_type">Sample Type</label>
+                <input type="text" id="sample_type" name="sample_type"
+                       value="{{ sample.sample_type }}" required>
+            </div>
 
-            {% if error %}
-                <p class="error-message">{{ error }}</p>
-            {% endif %}
+            <div class="form-group">
+                <label for="description">Description</label>
+                <textarea id="description" name="description" rows="4">{{ sample.description }}</textarea>
+            </div>
 
-            <form method="POST">
+            <!-- app.py splits this text on "/" and requires exactly 5 parts:
+                 incubator / shelf / rack / box / position -->
+            <div class="form-group">
+                <label for="storage_location">Storage Location</label>
+                <input type="text" id="storage_location" name="storage_location"
+                       value="{{ sample.storage_location }}"
+                       placeholder="Incubator / Shelf / Rack / Box / Position" required>
+            </div>
 
-                <div class="form-group">
-                    <label>Sample ID</label>
-                    <input type="text" value="{{ sample.sample_id }}" disabled>
-                </div>
+            <!-- cancel link on the left, save button on the right -->
+            <div class="form-actions">
+                <a href="{{ url_for('inventory') }}" class="back-link">Cancel</a>
+                <button type="submit" class="button">Save Changes →</button>
+            </div>
 
-                <div class="form-group">
-                    <label for="sample_type">Sample Type</label>
-                    <input
-                        type="text"
-                        id="sample_type"
-                        name="sample_type"
-                        value="{{ sample.sample_type }}"
-                        required
-                    >
-                </div>
+        </form>
+    </section>
 
-                <div class="form-group">
-                    <label for="description">Description</label>
-                    <textarea
-                        id="description"
-                        name="description"
-                        rows="4"
-                    >{{ sample.description }}</textarea>
-                </div>
-
-                <div class="form-group">
-                    <label for="storage_location">Storage Location</label>
-                    <input
-                        type="text"
-                        id="storage_location"
-                        name="storage_location"
-                        value="{{ sample.storage_location }}"
-                        placeholder="Incubator / Shelf / Rack / Box / Position"
-                        required
-                    >
-                </div>
-
-                <button type="submit" class="dashboard-button">
-                    Save Changes →
-                </button>
-
-                <a href="{{ url_for('inventory') }}" class="view-link">
-                    Cancel
-                </a>
-
-            </form>
-
-        </section>
-
-        <p class="page-note">VialTrack <span>·</span> CS19300 Project</p>
-
-    </main>
-
-</body>
-</html>
+{% endblock %}

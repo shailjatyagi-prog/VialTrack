@@ -1,144 +1,254 @@
+/* vialtrack stylesheet
+   note: this css is based on styles from a pre-existing 
+   project i created in the past. i reused and adapted it for vialtrack, then cleaned it up by
+   merging duplicate rules and removing unused styles.
 
-/* import the DM Sans font */
+   i rewrote this entire file to cut down redundancy. i also merged 3 files
+   i created (vialtrack/templates, vialtrack/vialtrack, and the original
+   messy file) into this one stylesheet.
+
+   sections: 1 variables/base · 2 header/layout · 3 shared components
+             4 forms · 5 dashboard · 6 tables · 7 mobile
+*/
+
+/* import the dm sans font from google fonts (weights 400 to 700) */
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap');
 
-/* reset default page styles */
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
+/* ---------- 1. variables and base ---------- */
+
+/* color variables: every color is stored here once and reused with var(--name),
+   so a rebrand only means editing these values */
+:root {
+    --navy: #193b50;        /* main dark color: headings, buttons, brand */
+    --teal: #278b82;        /* main accent: hovers, ids, links */
+    --teal-light: #319b91;  /* lighter accent: eyebrows, focus rings */
+    --text: #243447;        /* default body text */
+    --muted: #75838e;       /* secondary text like descriptions */
+    --faint: #9aa6ae;       /* least important text like footers */
+    --border: #e5ebee;      /* outlines of cards and header */
+    --line: #edf0f2;        /* thin divider lines inside cards */
+    --bg: #f3f6f8;          /* page background */
+    --mint: #e4f3ef;        /* light green background */
+    --blue: #e7f0fa;        /* light blue background */
+    --blue-text: #315f87;   /* dark blue text on light blue */
+    --purple: #f0ebf7;      /* light purple background */
+    --red-bg: #fff0ef;      /* light red background for danger/errors */
+    --red-text: #a34d47;    /* dark red text on light red */
+    --shadow: 0 5px 20px rgba(31, 57, 72, 0.04);  /* soft shadow under cards */
 }
 
-/* main page styling */
+/* reset: remove browser default spacing and make width include padding/border,
+   so sizes behave predictably everywhere */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* page defaults: font, background color, text color, and at least full screen height.
+   font-smoothing makes text look crisper on mac browsers */
 body {
     font-family: 'DM Sans', sans-serif;
-    background: #f4f7f8;
-    color: #243447;
+    background: var(--bg);
+    color: var(--text);
     min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
 }
 
-/* shared header */
+/* smooth 0.2 second animation whenever these elements change (hover, focus, etc.) */
+a, button, input, textarea { transition: all 0.2s ease; }
+
+/* ---------- 2. header and page layout ---------- */
+
+/* top bar: fixed height, logo on the left and label on the right, white with a bottom border */
 .site-header {
     height: 76px;
     padding: 0 8%;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    background: #ffffff;
-    border-bottom: 1px solid #e7ecef;
+    background: #fff;
+    border-bottom: 1px solid var(--border);
 }
 
+/* the "vialtrack." logo text, a link with no underline */
 .brand {
-    color: #193b50;
+    color: var(--navy);
     font-size: 25px;
     font-weight: 700;
     text-decoration: none;
     letter-spacing: -1px;
 }
 
-.brand span {
-    color: #319b91;
+/* makes the dot after the logo teal */
+.brand span { color: var(--teal-light); }
+
+/* small gray "laboratory management" label in the header */
+.header-label { color: #82919b; font-size: 11px; font-weight: 700; letter-spacing: 1.5px; }
+
+/* default page column: narrow and centered, used for the form pages */
+main { width: min(850px, 90%); margin: 55px auto 40px; }
+
+/* wide column for the dashboard and tables (added with class="container") */
+main.container { width: min(1150px, 92%); }
+
+/* block at the top of a page holding the title and subtitle */
+.page-heading { margin-bottom: 30px; }
+
+/* big page title */
+.page-heading h1 {
+    font-size: 34px;
+    letter-spacing: -1.2px;
+    color: var(--navy);
+    margin-bottom: 9px;
 }
 
-.header-label {
-    color: #82919b;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 1.5px;
-}
-
-/* registration and search page layout */
-.page-content {
-    width: min(850px, 90%);
-    margin: 65px auto 40px;
-}
-
-.page-heading {
-    margin-bottom: 30px;
-}
-
+/* small uppercase teal label above a title */
 .eyebrow {
-    color: #319b91;
+    color: var(--teal-light);
     font-size: 12px;
     font-weight: 700;
     letter-spacing: 1.7px;
     margin-bottom: 12px;
 }
 
-.page-heading h1 {
-    font-size: 34px;
-    font-weight: 700;
-    letter-spacing: -1.2px;
-    color: #193b50;
-    margin-bottom: 9px;
-}
+/* gray line of text under a page title */
+.subtitle { font-size: 15px; color: var(--muted); }
 
-.subtitle {
-    font-size: 15px;
-    color: #75838e;
-}
+/* small centered footer text at the bottom of a page */
+.page-note { text-align: center; color: var(--faint); font-size: 12px; margin-top: 35px; }
 
-/* form card */
-.form-card {
-    background: #ffffff;
-    padding: 38px 42px;
-    border: 1px solid #e7ecef;
+/* row of buttons under a page; wraps onto a new line if the screen is too narrow */
+.page-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* ---------- 3. shared components ---------- */
+
+/* white rounded box with a thin border and soft shadow.
+   used by forms, stats, action cards and tables */
+.card {
+    background: #fff;
+    border: 1px solid var(--border);
     border-radius: 16px;
-    box-shadow: 0 8px 30px rgba(31, 57, 72, 0.05);
+    box-shadow: var(--shadow);
 }
 
-.form-section {
-    margin-bottom: 28px;
+/* soft green-white gradient box used for the dashboard welcome
+   and the summaries above the tables */
+.banner {
+    background: linear-gradient(120deg, #fff, #eaf5f3);
+    border: 1px solid #dcebe7;
+    border-radius: 16px;
+    padding: 26px 32px;
+    margin-bottom: 24px;
 }
 
-.section-heading {
-    display: flex;
-    align-items: center;
-    gap: 15px;
-    margin-bottom: 25px;
-}
+/* shared look for both banner headings (color, tight letters, space below) */
+.banner h1, .banner h2 { color: var(--navy); letter-spacing: -0.8px; margin-bottom: 6px; }
 
-.section-number {
-    width: 38px;
-    height: 38px;
+/* the dashboard welcome uses an h1, so it is bigger */
+.banner h1 { font-size: 34px; }
+
+/* the table summaries use an h2, so it is a little smaller */
+.banner h2 { font-size: 25px; }
+
+/* gray description text inside a banner */
+.banner p { color: var(--muted); font-size: 14px; }
+
+/* small rounded square that holds a symbol (stats, actions, step numbers).
+   flex centers the symbol in the middle */
+.icon {
+    width: 40px;
+    height: 40px;
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: 10px;
-    background: #e9f5f3;
-    color: #278b82;
-    font-size: 13px;
+    border-radius: 11px;
+    font-size: 20px;
     font-weight: 700;
 }
 
-.section-heading h2 {
-    color: #243c4c;
-    font-size: 18px;
-    font-weight: 700;
-    margin-bottom: 3px;
-}
+/* icon color options, picked with class="icon mint" / "icon blue" / "icon purple" */
+.icon.mint { background: var(--mint); color: var(--teal); }
+.icon.blue { background: var(--blue); color: #477da9; }
+.icon.purple { background: var(--purple); color: #8063a8; }
 
-.section-heading p {
-    color: #87939c;
+/* base button: navy pill that works on both <a> links and <button> tags */
+.button {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 16px;
+    border: none;
+    border-radius: 8px;
+    background: var(--navy);
+    color: #fff;
+    font-family: inherit;
     font-size: 13px;
-}
-
-/* form fields */
-.field {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    margin-bottom: 19px;
-}
-
-.field label {
-    font-size: 13px;
-    color: #344b5a;
     font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
 }
 
-.field input,
-.field textarea {
+/* on hover: turn teal and lift up 1px */
+.button:hover { background: var(--teal); transform: translateY(-1px); }
+
+/* light blue button variant (used for "search inventory") */
+.button-light { background: var(--blue); color: var(--blue-text); }
+
+/* light blue button hover: flips to dark blue with white text so it stays readable */
+.button-light:hover { background: var(--blue-text); color: #fff; }
+
+/* light red button variant (used for delete) */
+.button-danger { background: var(--red-bg); color: var(--red-text); }
+
+/* red button hover: flips to solid red with white text so it stays readable */
+.button-danger:hover { background: var(--red-text); color: #fff; }
+
+/* message box: green by default (success or instructions) */
+.notice {
+    margin-bottom: 28px;
+    padding: 20px 24px;
+    border-radius: 12px;
+    background: var(--mint);
+    border: 1px solid #cce7df;
+    color: #246b60;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+/* title inside a message box */
+.notice h2 { font-size: 17px; margin-bottom: 6px; }
+
+/* red version of the message box, added with class="notice notice-error" */
+.notice-error { background: var(--red-bg); border-color: #f2d1cd; color: #9b4942; }
+
+/* ---------- 4. forms ---------- */
+
+/* form box: extra padding and a slightly stronger shadow than a normal card */
+.form-card { padding: 38px 42px; box-shadow: 0 8px 30px rgba(31, 57, 72, 0.05); }
+
+/* one group of fields inside a form, with space below it */
+.form-section { margin-bottom: 28px; }
+
+/* row with an icon on the left and a title + description on the right */
+.section-heading { display: flex; align-items: center; gap: 15px; margin-bottom: 25px; }
+
+/* smaller text inside the icon so "01" and "02" fit nicely */
+.section-heading .icon { font-size: 13px; }
+
+/* section title (e.g. "sample details") */
+.section-heading h2 { color: #243c4c; font-size: 18px; margin-bottom: 3px; }
+
+/* section description under the title */
+.section-heading p { color: #87939c; font-size: 13px; }
+
+/* one form field: label stacked above its input.
+   .form-group is kept so the edit page keeps working */
+.field, .form-group { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
+
+/* label text above each input */
+.field label, .form-group label { font-size: 13px; color: #344b5a; font-weight: 600; }
+
+/* all text inputs and text areas: full width, light gray box with rounded corners.
+   outline is removed because the focus style below replaces it */
+input, textarea {
     width: 100%;
     padding: 13px 15px;
     border: 1px solid #dce4e8;
@@ -146,40 +256,32 @@ body {
     background: #fbfcfd;
     font-family: inherit;
     font-size: 14px;
-    color: #243447;
+    color: var(--text);
     outline: none;
-    transition: border-color 0.2s, box-shadow 0.2s;
 }
 
-.field input::placeholder,
-.field textarea::placeholder {
-    color: #a5afb6;
-}
+/* light gray color for the example text shown inside empty inputs */
+input::placeholder, textarea::placeholder { color: #a5afb6; }
 
-.field input:focus,
-.field textarea:focus {
-    border-color: #319b91;
+/* when a user clicks into an input: teal border plus a soft teal glow */
+input:focus, textarea:focus {
+    border-color: var(--teal-light);
     box-shadow: 0 0 0 3px rgba(49, 155, 145, 0.12);
 }
 
-.field textarea {
-    resize: vertical;
-    min-height: 100px;
-}
+/* locked inputs (like the sample id on the edit page) look grayed out and show a "not allowed" cursor */
+input:disabled { background: #edf1f3; color: #82919b; cursor: not-allowed; }
 
-.form-divider {
-    height: 1px;
-    background: #edf0f2;
-    margin: 30px 0;
-}
+/* text areas can only be resized up and down, and start at least 100px tall */
+textarea { resize: vertical; min-height: 100px; }
 
-.location-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    column-gap: 20px;
-}
+/* thin horizontal line between form sections */
+.form-divider { height: 1px; background: var(--line); margin: 30px 0; }
 
-/* form buttons */
+/* storage location inputs: two equal columns (one column on mobile) */
+.location-grid { display: grid; grid-template-columns: 1fr 1fr; column-gap: 20px; }
+
+/* bottom row of a form: back link on the left, submit button on the right, with a line above */
 .form-actions {
     display: flex;
     align-items: center;
@@ -187,409 +289,41 @@ body {
     gap: 15px;
     margin-top: 32px;
     padding-top: 25px;
-    border-top: 1px solid #edf0f2;
+    border-top: 1px solid var(--line);
 }
 
-.back-link {
-    color: #647785;
-    font-size: 13px;
-    font-weight: 600;
-    text-decoration: none;
-}
+/* "back to homepage" text link */
+.back-link { color: #647785; font-size: 13px; font-weight: 600; text-decoration: none; }
 
-.back-link:hover {
-    color: #278b82;
-}
+/* back link turns teal on hover */
+.back-link:hover { color: var(--teal); }
 
-.primary-button {
-    background: #193b50;
-    color: #ffffff;
-    border: none;
-    padding: 13px 23px;
-    border-radius: 8px;
-    font-family: inherit;
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background 0.2s, transform 0.2s;
-}
+/* search result box: adds space between it and the search form above */
+.search-result { margin-top: 30px; }
 
-.primary-button:hover {
-    background: #278b82;
-    transform: translateY(-1px);
-}
-
-/* success and error messages */
-.success-message {
-    margin-bottom: 28px;
-    padding: 20px 24px;
-    border-radius: 12px;
-    background: #e9f5f3;
-    border: 1px solid #cce7df;
-    color: #246b60;
-}
-
-.success-message h2 {
-    margin-bottom: 6px;
-}
-
-.success-message p {
-    margin: 0;
-}
-
-/* page footer */
-.page-note {
-    text-align: center;
-    color: #9aa6ae;
-    font-size: 12px;
-    margin-top: 35px;
-}
-
-.page-note span {
-    padding: 0 5px;
-}
-
-/* homepage layout */
-body:has(main > h2) {
-    display: flex;
-    flex-direction: column;
-}
-
-/* homepage header */
-header:not(.site-header) {
-    position: relative;
-    overflow: hidden;
-    background: #193b50;
-    color: #ffffff;
-    text-align: center;
-    padding: 55px 20px 60px;
-    border-bottom: 5px solid #319b91;
-}
-
-header:not(.site-header)::after {
-    content: "";
-    display: block;
-    width: 55px;
-    height: 4px;
-    background: #75c8b5;
-    border-radius: 10px;
-    margin: 20px auto 0;
-}
-
-header:not(.site-header) h1 {
-    font-size: 46px;
-    letter-spacing: -1.8px;
-}
-
-header:not(.site-header) p {
-    margin-top: 10px;
-    color: #d2e0e6;
-    font-size: 16px;
-}
-
-/* homepage main content */
-main:not(.page-content) {
-    flex: 1;
-    width: min(1000px, 90%);
-    margin: 0 auto;
-    text-align: center;
-    padding: 75px 20px 85px;
-}
-
-main:not(.page-content) h2 {
-    font-size: 36px;
-    color: #193b50;
-    letter-spacing: -1.2px;
-    margin-bottom: 12px;
-}
-
-main:not(.page-content) > p {
-    color: #71818c;
-    font-size: 16px;
-    margin-bottom: 48px;
-}
-
-/* homepage action cards */
-.home-actions {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 25px;
-    max-width: 780px;
-    margin: 0 auto;
-    text-align: left;
-}
-
-.home-card {
-    position: relative;
-    overflow: hidden;
-    background: #ffffff;
-    border: 1px solid #e4ebee;
-    border-radius: 18px;
-    padding: 35px 30px;
-    box-shadow: 0 8px 28px rgba(31, 57, 72, 0.06);
-    transition: transform 0.25s, box-shadow 0.25s;
-}
-
-.home-card::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 5px;
-    background: #319b91;
-}
-
-.home-card:nth-child(2)::before {
-    background: #78a9d5;
-}
-
-.home-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 15px 35px rgba(31, 57, 72, 0.11);
-}
-
-.home-card h3 {
-    color: #193b50;
-    font-size: 21px;
-    font-weight: 700;
-    margin-bottom: 12px;
-}
-
-.home-card p {
-    color: #75838e;
-    font-size: 14px;
-    line-height: 1.7;
-    min-height: 48px;
-    margin-bottom: 25px;
-}
-
-/* homepage action buttons */
-.home-card a {
-    display: inline-block;
-    padding: 12px 20px;
-    border-radius: 8px;
-    background: #193b50;
-    color: #ffffff;
-    font-size: 14px;
-    font-weight: 600;
-    text-decoration: none;
-    transition: background 0.2s, transform 0.2s;
-}
-
-.home-card a:hover {
-    background: #278b82;
-    transform: translateY(-2px);
-}
-
-.home-card:nth-child(2) a {
-    background: #e7f0fa;
-    color: #315f87;
-}
-
-.home-card:nth-child(2) a:hover {
-    background: #315f87;
-    color: #ffffff;
-}
-
-/* homepage footer */
-footer {
-    text-align: center;
-    padding: 25px;
-    color: #9aa6ae;
-    font-size: 12px;
-    border-top: 1px solid #e7ecef;
-    background: #ffffff;
-}
-
-/* mobile layout */
-@media (max-width: 650px) {
-    .site-header {
-        padding: 0 5%;
-    }
-
-    .header-label {
-        font-size: 9px;
-    }
-
-    .page-content {
-        margin-top: 40px;
-    }
-
-    .page-heading h1 {
-        font-size: 28px;
-    }
-
-    .form-card {
-        padding: 25px 20px;
-    }
-
-    .location-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .form-actions {
-        flex-direction: column-reverse;
-        align-items: stretch;
-    }
-
-    .primary-button {
-        width: 100%;
-    }
-
-    .back-link {
-        text-align: center;
-    }
-
-    header:not(.site-header) {
-        padding: 42px 20px;
-    }
-
-    header:not(.site-header) h1 {
-        font-size: 36px;
-    }
-
-    main:not(.page-content) {
-        padding: 55px 10px;
-    }
-
-    main:not(.page-content) h2 {
-        font-size: 29px;
-    }
-
-    .home-actions {
-        grid-template-columns: 1fr;
-        gap: 18px;
-    }
-
-    .home-card {
-        padding: 28px 24px;
-    }
-}
-
-
-/* search results */
-.search-result {
-    margin-top: 30px;
-}
-
-.result-details {
-    margin-top: 25px;
-    border-top: 1px solid #edf0f2;
-}
-
+/* one label/value line in the search result (label on the left, value on the right) */
 .result-row {
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
     gap: 20px;
     padding: 17px 5px;
-    border-bottom: 1px solid #edf0f2;
+    border-bottom: 1px solid var(--line);
 }
 
-.result-row span {
-    color: #75838e;
-    font-size: 13px;
-    font-weight: 600;
-}
+/* adds a top line only to the first row (the one right after the section heading),
+   so the list is boxed in by lines on every side */
+.section-heading + .result-row { border-top: 1px solid var(--line); }
 
-.result-row strong {
-    color: #193b50;
-    font-size: 14px;
-    text-align: right;
-    overflow-wrap: anywhere;
-}
+/* the gray label on the left (e.g. "sample id") */
+.result-row span { color: var(--muted); font-size: 13px; font-weight: 600; }
 
-.error-message {
-    margin-top: 30px;
-    padding: 22px 25px;
-    background: #fff0ef;
-    border: 1px solid #f2d1cd;
-    border-radius: 12px;
-    color: #9b4942;
-}
+/* the bold value on the right; long text wraps instead of overflowing */
+.result-row strong { color: var(--navy); font-size: 14px; text-align: right; overflow-wrap: anywhere; }
 
-.error-message h2 {
-    font-size: 17px;
-    margin-bottom: 7px;
-}
+/* ---------- 5. dashboard ---------- */
 
-.error-message p {
-    font-size: 14px;
-    line-height: 1.6;
-}
-
-@media (max-width: 650px) {
-    .result-row {
-        flex-direction: column;
-        gap: 6px;
-    }
-
-    .result-row strong {
-        text-align: left;
-    }
-}
-
-
-/* dashboard layout */
-.dashboard-page {
-    display: flex;
-    flex-direction: column;
-}
-
-/* dashboard main content */
-main.dashboard-main {
-    width: min(1100px, 90%);
-    margin: 0 auto;
-    padding: 55px 0 45px;
-    text-align: left;
-}
-
-/* dashboard welcome section */
-.dashboard-welcome {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 25px;
-    background: linear-gradient(120deg, #ffffff, #eaf5f3);
-    border: 1px solid #dcebe7;
-    border-radius: 18px;
-    padding: 35px 40px;
-    margin-bottom: 28px;
-}
-
-.dashboard-welcome h1 {
-    color: #193b50;
-    font-size: 34px;
-    letter-spacing: -1.2px;
-    margin-bottom: 9px;
-}
-
-.dashboard-welcome > div:first-child > p:last-child {
-    color: #75838e;
-    font-size: 15px;
-}
-
-.welcome-accent {
-    width: 100px;
-    height: 100px;
-    flex-shrink: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 28px;
-    background: #d9efea;
-    transform: rotate(5deg);
-}
-
-.welcome-accent span {
-    color: #278b82;
-    font-size: 34px;
-    font-weight: 700;
-    letter-spacing: -2px;
-}
-
-/* dashboard statistics */
+/* row of 3 stat cards in equal columns */
 .dashboard-stats {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -597,66 +331,26 @@ main.dashboard-main {
     margin-bottom: 45px;
 }
 
-.stat-card {
-    padding: 23px 25px;
-    border: 1px solid #e5ebee;
-    border-radius: 15px;
-    background: #ffffff;
-    box-shadow: 0 5px 20px rgba(31, 57, 72, 0.04);
-}
+/* inner spacing of a stat card */
+.stat-card { padding: 23px 25px; }
 
-.stat-icon {
-    width: 39px;
-    height: 39px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 11px;
-    font-size: 20px;
-    font-weight: 700;
-    margin-bottom: 17px;
-}
+/* space between the stat icon and its label */
+.stat-card .icon { margin-bottom: 17px; }
 
-.stat-card > p {
-    color: #647785;
-    font-size: 13px;
-    font-weight: 600;
-    margin-bottom: 5px;
-}
+/* small label above the number (e.g. "total samples") */
+.stat-card p { color: #647785; font-size: 13px; font-weight: 600; margin-bottom: 5px; }
 
-.stat-card h2 {
-    color: #193b50;
-    font-size: 34px;
-    letter-spacing: -1px;
-    margin-bottom: 4px;
-}
+/* the big number */
+.stat-card h2 { color: var(--navy); font-size: 34px; letter-spacing: -1px; margin-bottom: 4px; }
 
-.stat-card > span {
-    color: #9aa6ae;
-    font-size: 12px;
-}
+/* tiny note under the number */
+.stat-card span { color: var(--faint); font-size: 12px; }
 
-.stat-mint .stat-icon {
-    background: #e4f3ef;
-    color: #278b82;
-}
+/* space below each major dashboard section */
+.dashboard-section { margin-bottom: 42px; }
 
-.stat-blue .stat-icon {
-    background: #e7f0fa;
-    color: #477da9;
-}
-
-.stat-purple .stat-icon {
-    background: #f0ebf7;
-    color: #8063a8;
-}
-
-/* dashboard section headings */
-.dashboard-section {
-    margin-bottom: 42px;
-}
-
-.dashboard-section-heading {
+/* heading row of a section: title on the left, optional link on the right */
+.section-title {
     display: flex;
     align-items: flex-end;
     justify-content: space-between;
@@ -664,136 +358,64 @@ main.dashboard-main {
     margin-bottom: 20px;
 }
 
-.dashboard-section-heading .eyebrow {
-    margin-bottom: 7px;
-}
+/* tighter space under the eyebrow when it sits inside a section title */
+.section-title .eyebrow { margin-bottom: 7px; }
 
-.dashboard-section-heading h2 {
-    color: #193b50;
-    font-size: 23px;
-    letter-spacing: -0.6px;
-}
+/* section title text */
+.section-title h2 { color: var(--navy); font-size: 23px; letter-spacing: -0.6px; }
 
-/* dashboard action cards */
-.home-actions {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 22px;
-    max-width: none;
-    margin: 0;
-    text-align: left;
-}
+/* "view full inventory" text link */
+.view-link { color: var(--teal); font-size: 13px; font-weight: 600; text-decoration: none; }
 
-.home-card {
-    background: #ffffff;
-    border: 1px solid #e5ebee;
-    border-radius: 16px;
-    padding: 27px 28px;
-    box-shadow: 0 5px 20px rgba(31, 57, 72, 0.04);
-    transition: transform 0.2s, box-shadow 0.2s;
-}
+/* link turns navy on hover */
+.view-link:hover { color: var(--navy); }
 
-.home-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 12px 28px rgba(31, 57, 72, 0.09);
-}
+/* grid of quick action cards: 2 equal columns (one column on mobile) */
+.home-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
 
-.home-card::before {
-    display: none;
-}
+/* action card spacing, and a smooth animation for the hover lift */
+.home-card { padding: 27px 28px; transition: transform 0.2s, box-shadow 0.2s; }
 
-.action-icon {
-    width: 43px;
-    height: 43px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 12px;
-    font-size: 26px;
-    font-weight: 600;
-    margin-bottom: 19px;
-}
+/* on hover the card floats up 4px and its shadow gets bigger */
+.home-card:hover { transform: translateY(-4px); box-shadow: 0 12px 28px rgba(31, 57, 72, 0.09); }
 
-.action-mint {
-    background: #e4f3ef;
-    color: #278b82;
-}
+/* action icons are a bit bigger than the default icon */
+.home-card .icon { width: 43px; height: 43px; font-size: 24px; margin-bottom: 19px; }
 
-.action-blue {
-    background: #e7f0fa;
-    color: #477da9;
-}
+/* action card title */
+.home-card h3 { color: var(--navy); font-size: 19px; margin-bottom: 9px; }
 
-.home-card h3 {
-    color: #193b50;
-    font-size: 19px;
-    margin-bottom: 9px;
-}
-
+/* action card description. min-height keeps all cards the same height
+   even if one description is shorter */
 .home-card p {
-    color: #75838e;
+    color: var(--muted);
     font-size: 13px;
     line-height: 1.7;
     min-height: 45px;
     margin-bottom: 20px;
 }
 
-.home-card .dashboard-button {
-    display: inline-flex;
-    align-items: center;
-    gap: 12px;
-    padding: 11px 16px;
-    border-radius: 8px;
-    background: #193b50;
-    color: #ffffff;
-    font-size: 13px;
-    font-weight: 600;
-    text-decoration: none;
-    transition: background 0.2s;
-}
+/* the recent samples box: overflow hidden keeps the table's square corners
+   from poking out of the rounded card */
+.recent-card { overflow: hidden; }
 
-.home-card .dashboard-button:hover {
-    background: #278b82;
-}
-
-.home-card .search-button {
-    background: #e7f0fa;
-    color: #315f87;
-}
-
-.home-card .search-button:hover {
-    background: #315f87;
-    color: #ffffff;
-}
-
-/* recent sample table */
-.recent-card {
-    overflow: hidden;
-    background: #ffffff;
-    border: 1px solid #e5ebee;
-    border-radius: 15px;
-    box-shadow: 0 5px 20px rgba(31, 57, 72, 0.04);
-}
-
-.recent-table {
-    width: 100%;
-}
-
+/* one row of the recent samples list: 3 columns (id, type, location),
+   the third column is wider. it is built with css grid, not a real table */
 .recent-row {
     display: grid;
     grid-template-columns: 1fr 1fr 1.5fr;
     gap: 20px;
     align-items: center;
     padding: 18px 24px;
-    border-bottom: 1px solid #edf0f2;
+    border-bottom: 1px solid var(--line);
     color: #647785;
     font-size: 13px;
 }
 
-.recent-row:last-child {
-    border-bottom: none;
-}
+/* remove the divider line under the last row */
+.recent-row:last-child { border-bottom: none; }
 
+/* column heading row: gray background, tiny uppercase text */
 .recent-header {
     background: #f8fafb;
     color: #82919b;
@@ -803,218 +425,37 @@ main.dashboard-main {
     text-transform: uppercase;
 }
 
-.recent-row .sample-id {
-    color: #278b82;
-    font-weight: 700;
-}
+/* sample ids are bold and teal so they stand out */
+.sample-id { color: var(--teal); font-weight: 700; }
 
-.recent-row .sample-location {
-    overflow-wrap: anywhere;
-}
+/* long storage locations wrap instead of breaking the layout */
+.sample-location { overflow-wrap: anywhere; }
 
-/* recent sample empty state */
-.empty-inventory {
-    text-align: center;
-    padding: 40px 20px;
-}
+/* message shown when there are no samples yet, centered in the card */
+.empty-state { text-align: center; padding: 40px 20px; }
 
-.empty-icon {
-    width: 55px;
-    height: 55px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin: 0 auto 15px;
-    border-radius: 15px;
-    background: #e4f3ef;
-    color: #278b82;
-    font-size: 25px;
-}
+/* bigger centered icon at the top of the empty message */
+.empty-state .icon { width: 55px; height: 55px; margin: 0 auto 15px; border-radius: 15px; font-size: 25px; }
 
-.empty-inventory h3 {
-    color: #193b50;
-    font-size: 18px;
-    margin-bottom: 8px;
-}
+/* empty message title */
+.empty-state h3 { color: var(--navy); font-size: 18px; margin-bottom: 8px; }
 
-.empty-inventory p {
-    color: #82919b;
-    font-size: 13px;
-    margin-bottom: 20px;
-}
+/* empty message description, with space before the button */
+.empty-state p { color: #82919b; font-size: 13px; margin-bottom: 20px; }
 
-.empty-inventory .dashboard-button {
-    display: inline-block;
-    padding: 11px 17px;
-    border-radius: 8px;
-    background: #193b50;
-    color: #ffffff;
-    font-size: 13px;
-    font-weight: 600;
-    text-decoration: none;
-}
+/* ---------- 6. inventory and archive tables ---------- */
 
-/* recent section navigation */
-.view-link {
-    color: #278b82;
-    font-size: 13px;
-    font-weight: 600;
-    text-decoration: none;
-}
+/* table holder: lets the table scroll sideways on small screens
+   instead of breaking the page */
+.table-wrap { overflow-x: auto; margin-bottom: 25px; }
 
-.view-link:hover {
-    color: #193b50;
-}
+/* the table itself: full width, no gaps between cells, left-aligned text */
+.table-wrap table { width: 100%; border-collapse: collapse; text-align: left; }
 
-/* dashboard mobile layout */
-@media (max-width: 700px) {
-    main.dashboard-main {
-        padding: 35px 0;
-    }
-
-    .dashboard-welcome {
-        padding: 27px 23px;
-    }
-
-    .dashboard-welcome h1 {
-        font-size: 27px;
-    }
-
-    .welcome-accent {
-        width: 65px;
-        height: 65px;
-        border-radius: 18px;
-    }
-
-    .welcome-accent span {
-        font-size: 24px;
-    }
-
-    .dashboard-stats {
-        grid-template-columns: 1fr;
-        gap: 13px;
-    }
-
-    .home-actions {
-        grid-template-columns: 1fr;
-    }
-
-    .dashboard-section-heading h2 {
-        font-size: 20px;
-    }
-
-    .recent-row {
-        grid-template-columns: 1fr;
-        gap: 7px;
-        padding: 16px 20px;
-    }
-
-    .recent-header {
-        display: none;
-    }
-
-    .dashboard-section-heading {
-        align-items: flex-start;
-    }
-}
-
-@media (max-width: 430px) {
-    .dashboard-welcome {
-        align-items: flex-start;
-    }
-
-    .welcome-accent {
-        display: none;
-    }
-
-    .dashboard-section-heading {
-        flex-direction: column;
-    }
-}
-
-
-/* =================================
-   VialTrack visual refinements
-================================= */
-
-/* smoother page appearance */
-body {
-    background: #f3f6f8;
-    color: #243447;
-    -webkit-font-smoothing: antialiased;
-}
-
-a, button, input, textarea {
-    transition: all 0.2s ease;
-}
-
-/* inventory page */
-.container {
-    width: min(1180px, 92%);
-    margin: 45px auto;
-    padding: 0;
-}
-
-.container > header:not(.site-header) {
-    background: transparent;
-    color: #193b50;
-    text-align: left;
-    padding: 15px 0 30px;
-    border: none;
-}
-
-.container > header:not(.site-header)::after {
-    display: none;
-}
-
-.container > header h1 {
-    font-size: 34px;
-    letter-spacing: -1px;
-}
-
-.container > header p {
-    color: #75838e;
-    font-size: 15px;
-    margin-top: 8px;
-}
-
-.inventory-summary {
-    background: linear-gradient(120deg, #ffffff, #eaf5f3);
-    border: 1px solid #dcebe7;
-    border-radius: 15px;
-    padding: 24px 28px;
-    margin-bottom: 24px;
-}
-
-.inventory-summary h2 {
-    color: #193b50;
-    font-size: 25px;
-    margin-bottom: 6px;
-}
-
-.inventory-summary p {
-    color: #75838e;
-    font-size: 14px;
-}
-
-.inventory-list {
-    overflow-x: auto;
-    background: #ffffff;
-    border: 1px solid #e5ebee;
-    border-radius: 15px;
-    box-shadow: 0 5px 20px rgba(31, 57, 72, 0.04);
-    margin-bottom: 25px;
-}
-
-.inventory-list table {
-    width: 100%;
-    border-collapse: collapse;
-    text-align: left;
-}
-
-.inventory-list th {
+/* column headings: light gray background, tiny uppercase text, never wrap */
+.table-wrap th {
     background: #f7f9fa;
-    color: #75838e;
+    color: var(--muted);
     font-size: 11px;
     font-weight: 700;
     letter-spacing: 0.7px;
@@ -1023,123 +464,72 @@ a, button, input, textarea {
     white-space: nowrap;
 }
 
-.inventory-list td {
+/* table cells: padding, a thin line on top to separate rows, small gray text */
+.table-wrap td {
     padding: 18px 20px;
-    border-top: 1px solid #edf0f2;
+    border-top: 1px solid var(--line);
     color: #536675;
     font-size: 13px;
     line-height: 1.5;
 }
 
-.inventory-list tbody tr:hover {
-    background: #f8fbfa;
-}
+/* highlight the row under the mouse with a faint green tint */
+.table-wrap tbody tr:hover { background: #f8fbfa; }
 
-.inventory-list td:first-child {
-    color: #278b82;
-    font-weight: 700;
-    white-space: nowrap;
-}
+/* first column (sample id): bold teal, and never wraps onto two lines */
+.table-wrap td:first-child { color: var(--teal); font-weight: 700; white-space: nowrap; }
 
-/* shared buttons */
-.button {
-    display: inline-block;
-    padding: 9px 15px;
-    border: none;
-    border-radius: 7px;
-    background: #193b50;
-    color: #ffffff;
-    font-family: inherit;
-    font-size: 12px;
-    font-weight: 600;
-    text-decoration: none;
-    cursor: pointer;
-    white-space: nowrap;
-}
+/* make the delete/restore forms sit inline, so they appear next to the edit button */
+.table-wrap form { display: inline; }
 
-.button:hover {
-    background: #278b82;
-    color: #ffffff;
-    transform: translateY(-1px);
-}
+/* "no samples" message inside the table box */
+.table-empty { padding: 25px; color: var(--muted); }
 
-.inventory-list form {
-    display: inline;
-}
+/* ---------- 7. mobile layout ---------- */
 
-.inventory-list form button {
-    background: #fff0ef;
-    color: #a34d47;
-    margin-left: 5px;
-}
-
-.inventory-list form button:hover {
-    background: #a34d47;
-    color: #ffffff;
-}
-
-/* edit page form fields */
-.form-group {
-    margin-bottom: 22px;
-}
-
-.form-group label {
-    display: block;
-    color: #344b5a;
-    font-size: 13px;
-    font-weight: 600;
-    margin-bottom: 8px;
-}
-
-.form-group input,
-.form-group textarea {
-    width: 100%;
-    padding: 13px 15px;
-    border: 1px solid #dce4e8;
-    border-radius: 8px;
-    background: #fbfcfd;
-    color: #243447;
-    font-family: inherit;
-    font-size: 14px;
-    outline: none;
-}
-
-.form-group input:focus,
-.form-group textarea:focus {
-    border-color: #319b91;
-    box-shadow: 0 0 0 3px rgba(49, 155, 145, 0.12);
-}
-
-.form-group input:disabled {
-    background: #edf1f3;
-    color: #82919b;
-    cursor: not-allowed;
-}
-
-.form-group textarea {
-    resize: vertical;
-}
-
-/* mobile inventory layout */
+/* everything below only applies on screens 650px wide or smaller (phones) */
 @media (max-width: 650px) {
-    .container {
-        width: 94%;
-        margin: 25px auto;
-    }
 
-    .container > header h1 {
-        font-size: 28px;
-    }
+    /* less side padding in the header, and a smaller label so it fits */
+    .site-header { padding: 0 5%; }
+    .header-label { font-size: 9px; }
 
-    .inventory-summary {
-        padding: 20px;
-    }
+    /* less space above the page, and a wider container since phone screens are tight */
+    main { margin-top: 35px; }
+    main.container { width: 94%; }
 
-    .inventory-list th,
-    .inventory-list td {
-        padding: 13px 14px;
-    }
+    /* smaller titles and banner padding */
+    .page-heading h1, .banner h1 { font-size: 27px; }
+    .banner { padding: 22px; }
+
+    /* less padding inside form boxes */
+    .form-card { padding: 25px 20px; }
+
+    /* multi-column grids become one column stacked top to bottom */
+    .location-grid, .dashboard-stats, .home-actions { grid-template-columns: 1fr; }
+
+    /* tighter space between stacked stat cards */
+    .dashboard-stats { gap: 13px; }
+
+    /* form buttons stack with the main submit button on top, full width */
+    .form-actions { flex-direction: column-reverse; align-items: stretch; }
+
+    /* center the text of the stacked button and link */
+    .form-actions .button, .form-actions .back-link { text-align: center; justify-content: center; }
+
+    /* section title and its link stack vertically */
+    .section-title { flex-direction: column; align-items: flex-start; }
+
+    /* hide the recent list's column headings (the labels would not line up when stacked) */
+    .recent-header { display: none; }
+
+    /* recent list rows stack into one column per sample */
+    .recent-row { grid-template-columns: 1fr; gap: 7px; padding: 16px 20px; }
+
+    /* search result label and value stack, with the value left-aligned */
+    .result-row { flex-direction: column; gap: 6px; }
+    .result-row strong { text-align: left; }
+
+    /* tighter table cell padding so more fits on screen */
+    .table-wrap th, .table-wrap td { padding: 13px 14px; }
 }
-
-
-

@@ -1,174 +1,123 @@
+<!--- for all files: I edited this again for final version with
+ merging 3 files in the process of this project.
+ essentially, reducing redundancy and pulling from a previous project i have done in the past-->
 
-<!-- VialTrack registration page -->
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Register Sample | VialTrack</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-</head>
-<body>
+<!-- vialtrack registration page
+     the form sends its data to the register() route in app.py with a POST request.
+     app.py then passes back one of three states:
+         submitted = True  -> a sample was saved (and "sample" holds its details)
+         error = "..."     -> saving failed, e.g. the location is already taken
+         neither           -> the page was just opened, show the empty form -->
+{% extends "base.html" %} {# pulls layout from base.html #}
+{% block title %}Register Sample{% endblock %}
 
-    <!-- page header -->
-    <header class="site-header">
-        <a href="{{ url_for('home') }}" class="brand">VialTrack<span>.</span></a>
-        <span class="header-label">LABORATORY MANAGEMENT</span>
-    </header>
+{% block content %} {# STARTS DISPLAYED CONTENT #}
 
-    <!-- registration page content -->
-    <main class="page-content">
+    <div class="page-heading">
+        <p class="eyebrow">SAMPLE MANAGEMENT / REGISTRATION</p>
+        <h1>Register a new sample</h1>
+        <p class="subtitle">Add sample details and assign a unique storage location.</p>
+    </div>
 
-        <!-- page heading -->
-        <div class="page-heading">
-            <p class="eyebrow">SAMPLE MANAGEMENT / REGISTRATION</p>
-            <h1>Register a new sample</h1>
-            <p class="subtitle">Add sample details and assign a unique storage location.</p>
-        </div>
-
-        <!-- registration confirmation -->
-        {% if submitted %}
-        <div class="success-message">
+    <!-- status box above the form.
+         pseudocode:
+             if submitted:  green box with the new sample id and location
+             elif error:    red box with the error text
+             else:          green box with a short instruction -->
+    {% if submitted %}
+        <div class="notice">
             <h2>Sample registered successfully!</h2>
             <p>Your sample has been added to the VialTrack inventory.</p>
             <p><strong>Sample ID:</strong> {{ sample.sample_id }}</p>
             <p><strong>Storage Location:</strong> {{ sample.storage_location }}</p>
         </div>
-
-        {% elif error %}
-        <div class="success-message">
+    {% elif error %}
+        <div class="notice notice-error">
             <h2>Unable to register sample</h2>
             <p>{{ error }}</p>
         </div>
-
-        {% else %}
-        <div class="success-message">
+    {% else %}
+        <div class="notice">
             <p>Complete the fields below to register a new laboratory sample.</p>
         </div>
-        {% endif %}
+    {% endif %}
 
-        <!-- sample registration form -->
-        <section class="form-card">
-            <form method="POST" action="{{ url_for('register') }}">
+    <section class="card form-card">
 
-                <!-- sample details section -->
-                <div class="form-section">
-                    <div class="section-heading">
-                        <span class="section-number">01</span>
-                        <div>
-                            <h2>Sample details</h2>
-                            <p>Enter the basic information about your sample.</p>
-                        </div>
+        <!-- method="POST" keeps the data out of the url.
+             every input's "name" must match what app.py reads with request.form.get(...).
+             "required" makes the browser block empty fields before sending -->
+        <form method="POST" action="{{ url_for('register') }}">
+
+            <!-- part 1: what the sample is -->
+            <div class="form-section">
+                <div class="section-heading">
+                    <span class="icon mint">01</span>
+                    <div>
+                        <h2>Sample details</h2>
+                        <p>Enter the basic information about your sample.</p>
                     </div>
+                </div>
 
+                <div class="field">
+                    <label for="sample_type">Sample type</label>
+                    <input type="text" id="sample_type" name="sample_type"
+                           placeholder="e.g. Blood, tissue, cell culture" required>
+                </div>
+
+                <div class="field">
+                    <label for="description">Sample description</label>
+                    <textarea id="description" name="description" rows="4"
+                              placeholder="Enter any relevant sample details..." required></textarea>
+                </div>
+            </div>
+
+            <div class="form-divider"></div>
+
+            <!-- part 2: where the sample is stored.
+                 app.py joins these five boxes into one text, like
+                 "incubator 1 / shelf a / rack 2 / box 4 / position 8",
+                 then checks that nobody else already uses that exact place -->
+            <div class="form-section">
+                <div class="section-heading">
+                    <span class="icon mint">02</span>
+                    <div>
+                        <h2>Storage location</h2>
+                        <p>Specify exactly where the sample will be stored.</p>
+                    </div>
+                </div>
+
+                <div class="location-grid">
                     <div class="field">
-                        <label for="sample_type">Sample type</label>
-                        <input
-                            type="text"
-                            id="sample_type"
-                            name="sample_type"
-                            placeholder="e.g. Blood, tissue, cell culture"
-                            required
-                        >
+                        <label for="incubator">Incubator</label>
+                        <input type="text" id="incubator" name="incubator" placeholder="e.g. Incubator 1" required>
                     </div>
-
                     <div class="field">
-                        <label for="description">Sample description</label>
-                        <textarea
-                            id="description"
-                            name="description"
-                            placeholder="Enter any relevant sample details..."
-                            rows="4"
-                            required
-                        ></textarea>
+                        <label for="shelf">Shelf</label>
+                        <input type="text" id="shelf" name="shelf" placeholder="e.g. Shelf A" required>
+                    </div>
+                    <div class="field">
+                        <label for="rack">Rack</label>
+                        <input type="text" id="rack" name="rack" placeholder="e.g. Rack 2" required>
+                    </div>
+                    <div class="field">
+                        <label for="box">Box</label>
+                        <input type="text" id="box" name="box" placeholder="e.g. Box 4" required>
+                    </div>
+                    <div class="field">
+                        <label for="position">Position</label>
+                        <input type="text" id="position" name="position" placeholder="e.g. Position 8" required>
                     </div>
                 </div>
+            </div>
 
-                <div class="form-divider"></div>
+            <!-- back link on the left, submit button on the right -->
+            <div class="form-actions">
+                <a href="{{ url_for('home') }}" class="back-link">Back to homepage</a>
+                <button type="submit" class="button">Register sample</button>
+            </div>
 
-                <!-- storage location section -->
-                <div class="form-section">
-                    <div class="section-heading">
-                        <span class="section-number">02</span>
-                        <div>
-                            <h2>Storage location</h2>
-                            <p>Specify exactly where the sample will be stored.</p>
-                        </div>
-                    </div>
+        </form>
+    </section>
 
-                    <div class="location-grid">
-
-                        <div class="field">
-                            <label for="incubator">Incubator</label>
-                            <input
-                                type="text"
-                                id="incubator"
-                                name="incubator"
-                                placeholder="e.g. Incubator 1"
-                                required
-                            >
-                        </div>
-
-                        <div class="field">
-                            <label for="shelf">Shelf</label>
-                            <input
-                                type="text"
-                                id="shelf"
-                                name="shelf"
-                                placeholder="e.g. Shelf A"
-                                required
-                            >
-                        </div>
-
-                        <div class="field">
-                            <label for="rack">Rack</label>
-                            <input
-                                type="text"
-                                id="rack"
-                                name="rack"
-                                placeholder="e.g. Rack 2"
-                                required
-                            >
-                        </div>
-
-                        <div class="field">
-                            <label for="box">Box</label>
-                            <input
-                                type="text"
-                                id="box"
-                                name="box"
-                                placeholder="e.g. Box 4"
-                                required
-                            >
-                        </div>
-
-                        <div class="field">
-                            <label for="position">Position</label>
-                            <input
-                                type="text"
-                                id="position"
-                                name="position"
-                                placeholder="e.g. Position 8"
-                                required
-                            >
-                        </div>
-
-                    </div>
-                </div>
-
-                <!-- form actions -->
-                <div class="form-actions">
-                    <a href="{{ url_for('home') }}" class="back-link">Back to homepage</a>
-                    <button type="submit" class="primary-button">Register sample</button>
-                </div>
-
-            </form>
-        </section>
-
-        <!-- page footer -->
-        <p class="page-note">VialTrack <span>·</span> CS19300 Project</p>
-
-    </main>
-
-</body>
-</html>
+{% endblock %}

@@ -1,118 +1,95 @@
+<!--- for all files: I edited this again for final version with
+ merging 3 files in the process of this project.
+ essentially, reducing redundancy and pulling from a previous project i have done in the past-->
 
-<!-- VialTrack search page -->
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Find a Sample | VialTrack</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-</head>
-<body>
+ <!-- vialtrack search page
+     the user types a sample id and the search() route in app.py looks it up.
+     app.py passes back either:
+         sample = {...}   -> a match was found, show its details
+         error  = "..."   -> no match, show a red message
+     if neither is passed, only the search form is shown -->
 
-    <!-- page header -->
-    <header class="site-header">
-        <a href="{{ url_for('home') }}" class="brand">VialTrack<span>.</span></a>
-        <span class="header-label">LABORATORY MANAGEMENT</span>
-    </header>
+{% extends "base.html" %} {# pulls in the layout from base.html #}
 
-    <!-- search page content -->
-    <main class="page-content">
+{% block title %}Find a Sample{% endblock %}
 
-        <!-- page heading -->
-        <div class="page-heading">
-            <p class="eyebrow">SAMPLE MANAGEMENT / RETRIEVAL</p>
-            <h1>Find a sample</h1>
-            <p class="subtitle">Locate an existing laboratory sample using its unique ID.</p>
-        </div>
+{% block content %}
 
-        <!-- sample search form -->
-        <section class="form-card">
-            <form method="POST" action="{{ url_for('search') }}">
+    <div class="page-heading">
+        <p class="eyebrow">SAMPLE MANAGEMENT / RETRIEVAL</p>
+        <h1>Find a sample</h1>
+        <p class="subtitle">Locate an existing laboratory sample using its unique ID.</p>
+    </div>
 
-                <div class="form-section">
-                    <div class="section-heading">
-                        <span class="section-number">
-                            <span class="icon">⌕</span>
-                        </span>
-                        <div>
-                            <h2>Search inventory</h2>
-                            <p>Enter the unique ID assigned to your sample.</p>
-                        </div>
-                    </div>
+    <!-- search form: one text box, sent as "sample_id" with a POST request -->
+    <section class="card form-card">
+        <form method="POST" action="{{ url_for('search') }}">
 
-                    <div class="field">
-                        <label for="sample_id">Sample ID</label>
-                        <input
-                            type="text"
-                            id="sample_id"
-                            name="sample_id"
-                            placeholder="e.g. A82F19BC"
-                            required
-                        >
+            <div class="form-section">
+                <div class="section-heading">
+                    <span class="icon mint">⌕</span>
+                    <div>
+                        <h2>Search inventory</h2>
+                        <p>Enter the unique ID assigned to your sample.</p>
                     </div>
                 </div>
 
-                <!-- form actions -->
-                <div class="form-actions">
-                    <a href="{{ url_for('home') }}" class="back-link">Back to homepage</a>
-                    <button type="submit" class="primary-button">Search sample</button>
-                </div>
-
-            </form>
-        </section>
-
-        <!-- sample search result -->
-        {% if sample %}
-        <section class="form-card search-result">
-
-            <div class="section-heading">
-                <span class="section-number">✓</span>
-                <div>
-                    <h2>Sample found</h2>
-                    <p>Your matching sample record is displayed below.</p>
+                <div class="field">
+                    <label for="sample_id">Sample ID</label>
+                    <input type="text" id="sample_id" name="sample_id" placeholder="e.g. A82F19BC" required>
                 </div>
             </div>
 
-            <!-- retrieved sample information -->
-            <div class="result-details">
-
-                <div class="result-row">
-                    <span>Sample ID</span>
-                    <strong>{{ sample.sample_id }}</strong>
-                </div>
-
-                <div class="result-row">
-                    <span>Sample Type</span>
-                    <strong>{{ sample.sample_type }}</strong>
-                </div>
-
-                <div class="result-row">
-                    <span>Description</span>
-                    <strong>{{ sample.description }}</strong>
-                </div>
-
-                <div class="result-row">
-                    <span>Storage Location</span>
-                    <strong>{{ sample.storage_location }}</strong>
-                </div>
-
+            <div class="form-actions">
+                <a href="{{ url_for('home') }}" class="back-link">Back to homepage</a>
+                <button type="submit" class="button">Search sample</button>
             </div>
-        </section>
-        {% endif %}
 
-        <!-- search error message -->
-        {% if error %}
-        <div class="error-message">
-            <h2>Sample not found</h2>
-            <p>{{ error }}</p>
+        </form>
+    </section>
+
+    <!-- result.
+         pseudocode:
+             if sample was found:
+                 for each field (id, type, description, location): show one label/value row
+             if error exists:
+                 show a red "not found" box -->
+    {% if sample %}
+    <section class="card form-card search-result">
+
+        <div class="section-heading">
+            <span class="icon mint">✓</span>
+            <div>
+                <h2>Sample found</h2>
+                <p>Your matching sample record is displayed below.</p>
+            </div>
         </div>
-        {% endif %}
 
-        <!-- page footer -->
-        <p class="page-note">VialTrack <span>·</span> CS19300 Project</p>
+        <div class="result-row">
+            <span>Sample ID</span>
+            <strong>{{ sample.sample_id }}</strong>
+        </div>
+        <div class="result-row">
+            <span>Sample Type</span>
+            <strong>{{ sample.sample_type }}</strong>
+        </div>
+        <div class="result-row">
+            <span>Description</span>
+            <strong>{{ sample.description }}</strong>
+        </div>
+        <div class="result-row">
+            <span>Storage Location</span>
+            <strong>{{ sample.storage_location }}</strong>
+        </div>
 
-    </main>
+    </section>
+    {% endif %}
 
-</body>
-</html>
+    {% if error %}
+    <div class="notice notice-error">
+        <h2>Sample not found</h2>
+        <p>{{ error }}</p>
+    </div>
+    {% endif %}
+
+{% endblock %}

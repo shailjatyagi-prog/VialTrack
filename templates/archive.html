@@ -1,77 +1,54 @@
+<!--- I edited this again for final version with
+ merging 3 files in the process of this project.
+ essentially, reducing redundancy and pulling from a previous project i have done in the past-->
 
-<!-- VialTrack deleted samples archive -->
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Deleted Samples | VialTrack</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-</head>
-<body>
+ <!-- vialtrack deleted samples archive
+     app.py sends "samples" (the archived list) and sometimes "error",
+     which is set when a restore is blocked (duplicate id or location taken) -->
+{% extends "base.html" %} 
+{# pulls layout from base.html #}
 
-    <main class="container">
-        <header>
-            <h1>Deleted Samples</h1>
-            <p>View and restore samples removed from the active inventory.</p>
-        </header>
+{% block title %}Deleted Samples{% endblock %}
+{% block main_class %}container{% endblock %}
 
-        <section class="inventory-summary">
-            <h2>{{ samples|length }} Archived Samples</h2>
-            <p>These records are stored separately from your active inventory.</p>
-        </section>
+<!-- no top bar or footer on this page -->
+{% block header %}{% endblock %}
+{% block footer %}{% endblock %}
 
-        {% if error %}
-            <p style="color: #a34d47; margin-bottom: 20px; font-weight: 600;">
-                {{ error }}
-            </p>
+{% block content %}{#STARTS DISPLAYED CONTENT#}
+
+    <div class="page-heading">
+        <h1>Deleted Samples</h1>
+        <p class="subtitle">View and restore samples removed from the active inventory.</p>
+    </div>
+
+    <section class="banner">
+        <h2>{{ samples|length }} Archived Samples</h2>
+        <p>These records are stored separately from your active inventory.</p>
+    </section>
+
+    <!-- only shown when app.py passed an error message -->
+    {% if error %}
+        <div class="notice notice-error">{{ error }}</div>
+    {% endif %}
+
+    <!-- pseudocode:
+         if there are archived samples:
+             set mode = archive, then draw the shared table (restore buttons)
+         else:
+             show "archive is empty" -->
+    <section class="card table-wrap">
+        {% if samples %}
+            {% set mode = "archive" %}
+            {% include "_sample_table.html" %}
+        {% else %}
+            <p class="table-empty">No deleted samples. Your archive is empty.</p>
         {% endif %}
+    </section>
 
-        <section class="inventory-list">
-            {% if samples %}
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Sample ID</th>
-                            <th>Sample Type</th>
-                            <th>Description</th>
-                            <th>Storage Location</th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-                        {% for sample in samples %}
-                            <tr>
-                                <td>{{ sample.sample_id }}</td>
-                                <td>{{ sample.sample_type }}</td>
-                                <td>{{ sample.description }}</td>
-                                <td>{{ sample.storage_location }}</td>
-                                <td>
-                                    <form
-                                        action="{{ url_for('restore_sample', sample_id=sample.sample_id) }}"
-                                        method="POST"
-                                        onsubmit="return confirm('Restore this sample to the active inventory?');"
-                                    >
-                                        <button type="submit" class="button">
-                                            Restore
-                                        </button>
-                                    </form>
-                                </td>
-                            </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            {% else %}
-                <p style="padding: 25px;">
-                    No deleted samples. Your archive is empty.
-                </p>
-            {% endif %}
-        </section>
-
+    <div class="page-actions">
         <a href="{{ url_for('inventory') }}" class="button">Back to Inventory</a>
         <a href="{{ url_for('home') }}" class="button">Back to Dashboard</a>
-    </main>
+    </div>
 
-</body>
-</html>
+{% endblock %}

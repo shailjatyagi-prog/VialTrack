@@ -1,162 +1,137 @@
- 
-<!-- VialTrack homepage dashboard -->
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>VialTrack | Laboratory Dashboard</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-</head>
-<body class="dashboard-page">
+ <!--- I edited this again for final version with
+ merging 3 files in the process of this project.
+ essentially, reducing redundancy and pulling from a previous project i have done in the past-->
+<!-- vialtrack homepage dashboard
+     data comes from the home() route in app.py:
+         total_samples, tracked_ids, occupied_locations, recent_samples -->
 
-    <!-- page header -->
-    <header class="site-header">
-        <a href="{{ url_for('home') }}" class="brand">VialTrack<span>.</span></a>
-        <span class="header-label">LABORATORY MANAGEMENT</span>
-    </header>
+         
+{% extends "base.html" %} {# pulls layout from base.html #}
 
-    <!-- dashboard content -->
-    <main class="dashboard-main">
 
-        <!-- welcome section -->
-        <section class="dashboard-welcome">
+{% block title %}Laboratory Dashboard{% endblock %}
+{% block main_class %}container{% endblock %}
+
+{% block content %} {#STARTS DISPLAYED CONTENT#}
+
+    <!-- welcome banner -->
+    <section class="banner">
+        <p class="eyebrow">LABORATORY OVERVIEW</p>
+        <h1>Welcome to VialTrack</h1>
+        <p>Manage, track, and locate your laboratory samples in one place.</p>
+    </section>
+
+    <!-- three number cards.
+         the numbers were already calculated in app.py, so here we only print them.
+         pseudocode: for each (class, symbol, label, number, note) -> draw one card -->
+    <section class="dashboard-stats">
+
+        <div class="card stat-card">
+            <div class="icon mint">⚗</div>
+            <p>Total samples</p>
+            <h2>{{ total_samples }}</h2>
+            <span>Records in inventory</span>
+        </div>
+
+        <div class="card stat-card">
+            <div class="icon blue">#</div>
+            <p>Tracked IDs</p>
+            <h2>{{ tracked_ids }}</h2>
+            <span>Samples with unique IDs</span>
+        </div>
+
+        <div class="card stat-card">
+            <div class="icon purple">⌖</div>
+            <p>Occupied locations</p>
+            <h2>{{ occupied_locations }}</h2>
+            <span>Recorded storage positions</span>
+        </div>
+
+    </section>
+
+    <!-- quick actions: each card is a title, a description, and a link to another route.
+         url_for('register') turns a python function name into its web address -->
+    <section class="dashboard-section">
+        <div class="section-title">
             <div>
-                <p class="eyebrow">LABORATORY OVERVIEW</p>
-                <h1>Welcome to VialTrack</h1>
-                <p>Manage, track, and locate your laboratory samples in one place.</p>
+                <p class="eyebrow">QUICK ACTIONS</p>
+                <h2>Manage your samples</h2>
             </div>
-        </section>
+        </div>
 
-        <!-- inventory statistics -->
-        <section class="dashboard-stats">
+        <div class="home-actions">
 
-            <div class="stat-card stat-mint">
-                <div class="stat-icon">⚗</div>
-                <p>Total samples</p>
-                <h2>{{ total_samples }}</h2>
-                <span>Records in inventory</span>
+            <div class="card home-card">
+                <div class="icon mint">+</div>
+                <h3>Register a Sample</h3>
+                <p>Add a new laboratory sample and assign its storage location.</p>
+                <a href="{{ url_for('register') }}" class="button">Register sample →</a>
             </div>
 
-            <div class="stat-card stat-blue">
-                <div class="stat-icon">#</div>
-                <p>Tracked IDs</p>
-                <h2>{{ tracked_ids }}</h2>
-                <span>Samples with unique IDs</span>
+            <div class="card home-card">
+                <div class="icon blue">⌕</div>
+                <h3>Find a Sample</h3>
+                <p>Retrieve an existing sample using its unique sample ID.</p>
+                <a href="{{ url_for('search') }}" class="button button-light">Search inventory →</a>
             </div>
 
-            <div class="stat-card stat-purple">
-                <div class="stat-icon">⌖</div>
-                <p>Occupied locations</p>
-                <h2>{{ occupied_locations }}</h2>
-                <span>Recorded storage positions</span>
+            <div class="card home-card">
+                <div class="icon purple">▤</div>
+                <h3>View Full Inventory</h3>
+                <p>Browse every registered sample and review its storage information.</p>
+                <a href="{{ url_for('inventory') }}" class="button">View inventory →</a>
             </div>
 
-        </section>
+        </div>
+    </section>
 
-        <!-- quick action section -->
-        <section class="dashboard-section">
-            <div class="dashboard-section-heading">
-                <div>
-                    <p class="eyebrow">QUICK ACTIONS</p>
-                    <h2>Manage your samples</h2>
-                </div>
+    <!-- recent samples (app.py sends the 3 newest) -->
+    <section class="dashboard-section">
+
+        <div class="section-title">
+            <div>
+                <p class="eyebrow">INVENTORY ACTIVITY</p>
+                <h2>Recently registered samples</h2>
             </div>
+            <a href="{{ url_for('inventory') }}" class="view-link">View full inventory →</a>
+        </div>
 
-            <div class="home-actions">
+        <div class="card recent-card">
 
-                <!-- register a new sample -->
-                <div class="home-card">
-                    <div class="action-icon action-mint">+</div>
-                    <h3>Register a Sample</h3>
-                    <p>Add a new laboratory sample and assign its storage location.</p>
-                    <a href="{{ url_for('register') }}" class="dashboard-button">
-                        Register sample <span>→</span>
-                    </a>
-                </div>
+            <!-- pseudocode:
+                 if recent_samples has at least one sample:
+                     show the column headings
+                     for each sample in recent_samples: show one row
+                 else:
+                     show the "no samples yet" message with a register button -->
+            {% if recent_samples %}
 
-                <!-- search for an existing sample -->
-                <div class="home-card">
-                    <div class="action-icon action-blue">⌕</div>
-                    <h3>Find a Sample</h3>
-                    <p>Retrieve an existing sample using its unique sample ID.</p>
-                    <a href="{{ url_for('search') }}" class="dashboard-button search-button">
-                        Search inventory <span>→</span>
-                    </a>
+                <div class="recent-row recent-header">
+                    <span>Sample ID</span>
+                    <span>Sample type</span>
+                    <span>Storage location</span>
                 </div>
 
-                <!-- view all registered samples -->
-                <div class="home-card">
-                    <div class="action-icon action-purple">▤</div>
-                    <h3>View Full Inventory</h3>
-                    <p>Browse every registered sample and review its storage information.</p>
-                    <a href="{{ url_for('inventory') }}" class="dashboard-button">
-                        View inventory <span>→</span>
-                    </a>
+                {% for sample in recent_samples %}
+                <div class="recent-row">
+                    <span class="sample-id">{{ sample.sample_id }}</span>
+                    <span>{{ sample.sample_type }}</span>
+                    <span class="sample-location">{{ sample.storage_location }}</span>
                 </div>
+                {% endfor %}
 
-            </div>
-        </section>
+            {% else %}
 
-        <!-- recent sample records -->
-        <section class="dashboard-section recent-section">
-
-            <div class="dashboard-section-heading">
-                <div>
-                    <p class="eyebrow">INVENTORY ACTIVITY</p>
-                    <h2>Recently registered samples</h2>
-                </div>
-
-                <a href="{{ url_for('inventory') }}" class="view-link">
-                    View full inventory →
-                </a>
-            </div>
-
-            <div class="recent-card">
-
-                {% if recent_samples %}
-
-                <div class="recent-table">
-
-                    <!-- table headings -->
-                    <div class="recent-row recent-header">
-                        <span>Sample ID</span>
-                        <span>Sample type</span>
-                        <span>Storage location</span>
-                    </div>
-
-                    <!-- recent sample records -->
-                    {% for sample in recent_samples %}
-                    <div class="recent-row">
-                        <span class="sample-id">{{ sample.sample_id }}</span>
-                        <span>{{ sample.sample_type }}</span>
-                        <span class="sample-location">{{ sample.storage_location }}</span>
-                    </div>
-                    {% endfor %}
-
-                </div>
-
-                {% else %}
-
-                <!-- empty inventory message -->
-                <div class="empty-inventory">
-                    <div class="empty-icon">⚗</div>
+                <div class="empty-state">
+                    <div class="icon mint">⚗</div>
                     <h3>No samples registered yet</h3>
                     <p>Your registered samples will appear here.</p>
-                    <a href="{{ url_for('register') }}" class="dashboard-button">
-                        Register your first sample →
-                    </a>
+                    <a href="{{ url_for('register') }}" class="button">Register your first sample →</a>
                 </div>
 
-                {% endif %}
+            {% endif %}
 
-            </div>
-        </section>
+        </div>
+    </section>
 
-        <!-- dashboard footer -->
-        <p class="page-note">VialTrack <span>·</span> CS19300 Project</p>
-
-    </main>
-
-</body>
-</html>
+{% endblock %}

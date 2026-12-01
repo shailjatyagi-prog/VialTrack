@@ -1,0 +1,52 @@
+<!-- vialtrack base layout
+     every other page "extends" this file, 
+     so the head, header and footer
+     are written once instead of 
+     being copied into every page.
+
+     (pseudocode):
+         child page says: extends base.html
+         for each block name below (title, header, main_class, content, footer):
+             if the child defines that block -> use the child's version
+             else -> use the default written here: -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- each page fills in its own title, e.g. "inventory | vialtrack" -->
+    <title>{% block title %}{% endblock %} | VialTrack</title>
+
+    <!-- url_for('static', ...) builds the path to static/style.css for flask -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <!-- top bar with the logo, which links back to the homepage.
+         the inventory and archive pages replace this block with nothing,
+         so they show no top bar -->
+    {% block header %}
+    <header class="site-header">
+        <a href="{{ url_for('home') }}" class="brand">VialTrack<span>.</span></a>
+        <span class="header-label">LABORATORY MANAGEMENT</span>
+    </header>
+    {% endblock %}
+
+    <!-- main_class decides the page width:
+         default (no class) = narrow column for forms
+         "container"        = wide column for the dashboard and tables -->
+    <main class="{% block main_class %}{% endblock %}">
+
+        <!-- the unique part of each page is inserted here -->
+        {% block content %}{% endblock %}
+
+        <!-- small footer line; table pages override it with nothing -->
+        {% block footer %}
+        <p class="page-note">VialTrack <span>·</span> CS19300 Project</p>
+        {% endblock %}
+
+    </main>
+
+</body>
+</html>
